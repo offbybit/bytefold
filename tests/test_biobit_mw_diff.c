@@ -29,8 +29,8 @@ static int32_t mw_scalar_ref(
     for (int a = 0; a < qc; ++a) {
         for (int b = 0; b < tc; ++b) {
             int32_t sc = biobit_score_scalar_ref(
-                q_base + a * qb * n_words, qb,
-                t_base + b * tb * n_words, tb, n_words);
+                q_base + (size_t)a * (size_t)qb * (size_t)n_words, qb,
+                t_base + (size_t)b * (size_t)tb * (size_t)n_words, tb, n_words);
             if (t_bias) sc -= t_bias[b];
             if (sc > best) best = sc;
         }

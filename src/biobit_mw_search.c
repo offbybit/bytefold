@@ -31,6 +31,9 @@
  *   - ZERO integer/FP multiplication instructions (pointer increment only!)
  */
 
+#define _POSIX_C_SOURCE 200809L
+#define _DEFAULT_SOURCE
+
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -38,13 +41,16 @@
 #include <string.h>
 
 #include "biobit_core.h"
+#include "bytefold_format.h"
 
 #define BIOW_MAGIC 0x42494F57U
-#define BIOW_ID_LEN 32
+#define BIOW_ID_LEN 32U
 
+/* 16-byte power-of-2 struct so heap indexing uses shifts/adds (ZERO imul!) */
 typedef struct {
+    uint64_t idx;
     int32_t score;
-    int32_t idx;
+    int32_t pad_;
 } HeapItem;
 
 static inline int heap_worse(HeapItem a, HeapItem b) {
@@ -98,11 +104,11 @@ int32_t biobit_mw_pair_score(
     const uint64_t *q_win_base,
     int q_wcount,
     int q_bits,
-    int q_stride,
+    size_t q_stride,
     const uint64_t *t_win_base,
     int t_wcount,
     int db_bits,
-    int db_stride,
+    size_t db_stride,
     const int32_t *t_bias_base,
     int n_words) {
 
@@ -154,15 +160,15 @@ int biobit_mw_search_one_query(
     const uint64_t *q_win_base,
     int q_wcount,
     int q_bits,
-    int q_stride,
+    size_t q_stride,
     const uint64_t *db_planes,
     const int32_t *db_wcount,
     const int32_t *db_bias,
-    int skip_self_idx,
-    int n_db,
+    int64_t skip_self_idx,
+    uint64_t n_db,
     int n_words,
     int db_bits,
-    int db_stride,
+    size_t db_stride,
     int topk,
     HeapItem *heap_row) {
 
@@ -170,9 +176,9 @@ int biobit_mw_search_one_query(
     const uint64_t *t_ptr = db_planes;
     const int32_t *b_ptr = db_bias;
 
-    for (int j = 0; j < n_db; ++j) {
+    for (uint64_t j = 0ULL; j < n_db; ++j) {
         int tc = db_wcount[j];
-        if (j != skip_self_idx) {
+        if ((int64_t)j != skip_self_idx) {
             int32_t best = INT32_MIN;
             const uint64_t *qp = q_win_base;
 
@@ -211,7 +217,8 @@ int biobit_mw_search_one_query(
                 }
             }
 
-            HeapItem cand = {best, j};
+            HeapItem cand;
+            cand.idx = j; cand.score = best; cand.pad_ = 0;
             if (h_size < topk) {
                 heap_row[h_size] = cand;
                 heap_sift_up(heap_row, h_size);
@@ -226,7 +233,7 @@ int biobit_mw_search_one_query(
         for (int b = 0; b < tc; ++b) {
             t_ptr += db_stride;
         }
-        if (b_ptr) b_ptr += tc;
+        if (b_ptr) b_ptr += (size_t)tc;
     }
 
     heap_sort_desc(heap_row, h_size);
@@ -234,8 +241,8 @@ int biobit_mw_search_one_query(
 }
 
 typedef struct {
-    int n_items;
-    int n_total_wins;
+    uint64_t n_items;
+    uint64_t n_total_wins;
     int dim;
     int n_bits;
     int has_bias;
@@ -255,27 +262,35 @@ static MwFile load_mwbin(const char *path) {
     FILE *f = fopen(path, "rb");
     if (!f) die("cannot open .mwbin");
     uint32_t hdr[8];
-    if (fread(hdr, sizeof(uint32_t), 8, f) != 8) die("failed reading mwbin header");
+    if (fread(hdr, sizeof(uint32_t), 8U, f) != 8U) die("failed reading mwbin header");
     if (hdr[0] != BIOW_MAGIC || hdr[1] != 1U) die("invalid mwbin magic/version");
 
     MwFile m;
-    m.n_items = (int)hdr[2];
-    m.n_total_wins = (int)hdr[3];
+    m.n_items = (uint64_t)hdr[2];
+    m.n_total_wins = (uint64_t)hdr[3];
     m.dim = (int)hdr[4];
     m.n_bits = (int)hdr[5];
     m.has_bias = (int)hdr[6];
-    if (m.n_items <= 0 || m.n_total_wins < m.n_items || m.dim <= 0 || (m.dim & 63) != 0) {
+    if (m.n_items == 0ULL || m.n_total_wins < m.n_items || m.dim <= 0 || (m.dim & 63) != 0 || m.n_bits <= 0) {
         die("invalid mwbin dimensions");
     }
 
     int n_words = m.dim >> 6;
-    size_t plane_words = (size_t)m.n_total_wins * (size_t)m.n_bits * (size_t)n_words;
+    uint64_t ids_bytes = 0ULL, meta_bytes = 0ULL, bias_bytes = 0ULL, plane_words = 0ULL, plane_bytes = 0ULL;
+    if (!bf_mul_u64(m.n_items, (uint64_t)BIOW_ID_LEN, &ids_bytes) ||
+        !bf_mul_u64(m.n_items, sizeof(int32_t), &meta_bytes) ||
+        !bf_mul_u64(m.n_total_wins, sizeof(int32_t), &bias_bytes) ||
+        !bf_mul_u64(m.n_total_wins, (uint64_t)m.n_bits, &plane_words) ||
+        !bf_mul_u64(plane_words, (uint64_t)n_words, &plane_words) ||
+        !bf_mul_u64(plane_words, sizeof(uint64_t), &plane_bytes)) {
+        die("64-bit size overflow in .mwbin header");
+    }
 
-    m.ids = (char *)malloc((size_t)m.n_items * BIOW_ID_LEN);
-    m.win_start = (int32_t *)malloc((size_t)m.n_items * sizeof(int32_t));
-    m.win_count = (int32_t *)malloc((size_t)m.n_items * sizeof(int32_t));
-    m.win_bias = m.has_bias ? (int32_t *)malloc((size_t)m.n_total_wins * sizeof(int32_t)) : NULL;
-    m.planes = (uint64_t *)malloc(plane_words * sizeof(uint64_t));
+    m.ids = (char *)malloc((size_t)ids_bytes);
+    m.win_start = (int32_t *)malloc((size_t)meta_bytes);
+    m.win_count = (int32_t *)malloc((size_t)meta_bytes);
+    m.win_bias = m.has_bias ? (int32_t *)malloc((size_t)bias_bytes) : NULL;
+    m.planes = (uint64_t *)malloc((size_t)plane_bytes);
     if (!m.ids || !m.win_start || !m.win_count || (m.has_bias && !m.win_bias) || !m.planes) {
         die("mwbin arena allocation failed");
     }
@@ -288,7 +303,7 @@ static MwFile load_mwbin(const char *path) {
             die("read win_bias");
         }
     }
-    if (fread(m.planes, sizeof(uint64_t), plane_words, f) != plane_words) die("read planes");
+    if (fread(m.planes, sizeof(uint64_t), (size_t)plane_words, f) != (size_t)plane_words) die("read planes");
     fclose(f);
     return m;
 }
@@ -325,9 +340,9 @@ int main(int argc, char **argv) {
     if (qf.dim != df.dim) die("query and db dim mismatch");
 
     int n_words = qf.dim >> 6;
-    int q_stride = qf.n_bits * n_words;
-    int db_stride = df.n_bits * n_words;
-    if (topk > df.n_items) topk = df.n_items;
+    size_t q_stride = (size_t)qf.n_bits * (size_t)n_words;
+    size_t db_stride = (size_t)df.n_bits * (size_t)n_words;
+    if ((uint64_t)topk > df.n_items) topk = (int)df.n_items;
 
     FILE *fout = fopen(out_path, "w");
     if (!fout) die("cannot open output TSV");
@@ -338,18 +353,18 @@ int main(int argc, char **argv) {
     if (!row) die("topk buffer alloc failed");
 
     const uint64_t *q_ptr = qf.planes;
-    for (int i = 0; i < qf.n_items; ++i) {
+    for (uint64_t i = 0ULL; i < qf.n_items; ++i) {
         int qc = qf.win_count[i];
-        int skip_idx = skip_self ? i : -1;
+        int64_t skip_idx = skip_self ? (int64_t)i : (int64_t)-1;
         int h_size = biobit_mw_search_one_query(
             q_ptr, qc, qf.n_bits, q_stride,
             df.planes, df.win_count, df.win_bias,
             skip_idx, df.n_items, n_words, df.n_bits, db_stride,
             topk, row);
 
-        const char *qid = qf.ids + (size_t)i * BIOW_ID_LEN;
+        const char *qid = qf.ids + (size_t)(i * (uint64_t)BIOW_ID_LEN);
         for (int k = 0; k < h_size; ++k) {
-            const char *tid = df.ids + (size_t)row[k].idx * BIOW_ID_LEN;
+            const char *tid = df.ids + (size_t)(row[k].idx * (uint64_t)BIOW_ID_LEN);
             fprintf(fout, "%s\t%s\t%d\n", qid, tid, row[k].score);
         }
         for (int a = 0; a < qc; ++a) {

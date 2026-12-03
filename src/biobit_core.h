@@ -34,9 +34,9 @@ static inline int32_t biobit_score_scalar_ref(
         for (int bit = 0; bit < 64; ++bit) {
             int32_t qv = 0, tv = 0;
             for (int p = 0; p < q_bits; ++p)
-                qv |= (int32_t)((q_planes[p * n_words + w] >> bit) & 1ULL) << p;
+                qv |= (int32_t)((q_planes[(size_t)p * (size_t)n_words + (size_t)w] >> bit) & 1ULL) << p;
             for (int r = 0; r < t_bits; ++r)
-                tv |= (int32_t)((t_planes[r * n_words + w] >> bit) & 1ULL) << r;
+                tv |= (int32_t)((t_planes[(size_t)r * (size_t)n_words + (size_t)w] >> bit) & 1ULL) << r;
             total += ((qv << 1) - q_offset) * ((tv << 1) - t_offset);
         }
     }

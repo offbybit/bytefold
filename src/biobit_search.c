@@ -27,19 +27,25 @@
  *   - ZERO integer/FP multiplication instructions (audited via objdump -d)
  */
 
+#define _POSIX_C_SOURCE 200809L
+#define _DEFAULT_SOURCE
+
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "biobit_core.h"
+#include "bytefold_format.h"
 
 #define BIOBIT_MAGIC 0x42494F42U
-#define BIOBIT_ID_LEN 32
+#define BIOBIT_ID_LEN 32U
 
+/* 16-byte power-of-2 struct so heap indexing uses shifts/adds (ZERO imul!) */
 typedef struct {
+    uint64_t idx;
     int32_t score;
-    int32_t idx;
+    int32_t pad_;
 } HeapItem;
 
 static inline int heap_worse(HeapItem a, HeapItem b) {
@@ -120,12 +126,12 @@ int biobit_search_one_query(
     const uint64_t *q_ptr,
     const uint64_t *db_planes,
     const int32_t *db_bias,
-    int query_idx,
-    int n_items,
+    int64_t query_idx,
+    uint64_t n_items,
     int n_words,
     int q_bits,
     int db_bits,
-    int db_stride,
+    size_t db_stride,
     int topk,
     HeapItem *heap_row) {
 
@@ -133,11 +139,12 @@ int biobit_search_one_query(
     const uint64_t *t_ptr = db_planes;
 
     if (q_bits == 1 && db_bits == 1) {
-        for (int j = 0; j < n_items; ++j) {
-            if (j != query_idx) {
+        for (uint64_t j = 0ULL; j < n_items; ++j) {
+            if ((int64_t)j != query_idx) {
                 int32_t sc = biobit_score_1x1_inline(q_ptr, t_ptr, n_words);
                 if (db_bias) sc -= db_bias[j];
-                HeapItem cand = {sc, j};
+                HeapItem cand;
+                cand.idx = j; cand.score = sc; cand.pad_ = 0;
                 if (h_size < topk) {
                     heap_row[h_size] = cand;
                     heap_sift_up(heap_row, h_size);
@@ -150,11 +157,12 @@ int biobit_search_one_query(
             t_ptr += db_stride;
         }
     } else if (q_bits == 2 && db_bits == 2) {
-        for (int j = 0; j < n_items; ++j) {
-            if (j != query_idx) {
+        for (uint64_t j = 0ULL; j < n_items; ++j) {
+            if ((int64_t)j != query_idx) {
                 int32_t sc = biobit_score_2x2_inline(q_ptr, t_ptr, n_words);
                 if (db_bias) sc -= db_bias[j];
-                HeapItem cand = {sc, j};
+                HeapItem cand;
+                cand.idx = j; cand.score = sc; cand.pad_ = 0;
                 if (h_size < topk) {
                     heap_row[h_size] = cand;
                     heap_sift_up(heap_row, h_size);
@@ -167,11 +175,12 @@ int biobit_search_one_query(
             t_ptr += db_stride;
         }
     } else if (q_bits == 4 && db_bits == 2) {
-        for (int j = 0; j < n_items; ++j) {
-            if (j != query_idx) {
+        for (uint64_t j = 0ULL; j < n_items; ++j) {
+            if ((int64_t)j != query_idx) {
                 int32_t sc = biobit_score_4x2_inline(q_ptr, t_ptr, n_words);
                 if (db_bias) sc -= db_bias[j];
-                HeapItem cand = {sc, j};
+                HeapItem cand;
+                cand.idx = j; cand.score = sc; cand.pad_ = 0;
                 if (h_size < topk) {
                     heap_row[h_size] = cand;
                     heap_sift_up(heap_row, h_size);
@@ -184,12 +193,13 @@ int biobit_search_one_query(
             t_ptr += db_stride;
         }
     } else {
-        for (int j = 0; j < n_items; ++j) {
-            if (j != query_idx) {
+        for (uint64_t j = 0ULL; j < n_items; ++j) {
+            if ((int64_t)j != query_idx) {
                 int32_t sc = biobit_score_bitserial_inline(
                     q_ptr, q_bits, t_ptr, db_bits, n_words);
                 if (db_bias) sc -= db_bias[j];
-                HeapItem cand = {sc, j};
+                HeapItem cand;
+                cand.idx = j; cand.score = sc; cand.pad_ = 0;
                 if (h_size < topk) {
                     heap_row[h_size] = cand;
                     heap_sift_up(heap_row, h_size);
@@ -215,25 +225,25 @@ void biobit_search_all_vs_all(
     const uint64_t *q_planes,
     const uint64_t *db_planes,
     const int32_t *db_bias,
-    int n_items,
+    uint64_t n_items,
     int n_words,
     int q_bits,
     int db_bits,
-    int q_stride,
-    int db_stride,
+    size_t q_stride,
+    size_t db_stride,
     int topk,
     HeapItem *out_topk) {
 
     const uint64_t *q_ptr = q_planes;
     HeapItem *heap_row = out_topk;
 
-    for (int i = 0; i < n_items; ++i) {
+    for (uint64_t i = 0ULL; i < n_items; ++i) {
         (void)biobit_search_one_query(
-            q_ptr, db_planes, db_bias, i,
+            q_ptr, db_planes, db_bias, (int64_t)i,
             n_items, n_words, q_bits, db_bits, db_stride,
             topk, heap_row);
         q_ptr += q_stride;
-        heap_row += topk;
+        heap_row += (size_t)topk;
     }
 }
 
@@ -264,27 +274,40 @@ int main(int argc, char **argv) {
     if (!fin) die("cannot open input .bbin");
 
     uint32_t hdr[8];
-    if (fread(hdr, sizeof(uint32_t), 8, fin) != 8) die("failed reading header");
+    if (fread(hdr, sizeof(uint32_t), 8U, fin) != 8U) die("failed reading header");
     if (hdr[0] != BIOBIT_MAGIC || hdr[1] != 1U) die("invalid magic/version");
 
-    int n_items  = (int)hdr[2];
-    int dim      = (int)hdr[3];
-    int q_bits   = (int)hdr[4];
-    int db_bits  = (int)hdr[5];
-    int has_bias = (int)hdr[6];
+    uint64_t n_items = (uint64_t)hdr[2];
+    int dim          = (int)hdr[3];
+    int q_bits       = (int)hdr[4];
+    int db_bits      = (int)hdr[5];
+    int has_bias     = (int)hdr[6];
 
-    if (n_items <= 1 || dim <= 0 || (dim & 63) != 0) die("invalid n_items/dim");
-    if (topk >= n_items) topk = n_items - 1;
+    if (n_items <= 1ULL || dim <= 0 || (dim & 63) != 0 || q_bits <= 0 || db_bits <= 0) {
+        die("invalid n_items/dim/bits");
+    }
+    if ((uint64_t)topk >= n_items) topk = (int)(n_items - 1ULL);
 
-    int n_words   = dim >> 6;
-    int q_stride  = q_bits * n_words;
-    int db_stride = db_bits * n_words;
+    int n_words      = dim >> 6;
+    size_t q_stride  = (size_t)q_bits * (size_t)n_words;
+    size_t db_stride = (size_t)db_bits * (size_t)n_words;
+
+    uint64_t ids_bytes = 0ULL, bias_bytes = 0ULL, q_words = 0ULL, db_words = 0ULL;
+    uint64_t q_bytes = 0ULL, db_bytes = 0ULL;
+    if (!bf_mul_u64(n_items, (uint64_t)BIOBIT_ID_LEN, &ids_bytes) ||
+        !bf_mul_u64(n_items, sizeof(int32_t), &bias_bytes) ||
+        !bf_mul_u64(n_items, (uint64_t)q_stride, &q_words) ||
+        !bf_mul_u64(q_words, sizeof(uint64_t), &q_bytes) ||
+        !bf_mul_u64(n_items, (uint64_t)db_stride, &db_words) ||
+        !bf_mul_u64(db_words, sizeof(uint64_t), &db_bytes)) {
+        die("64-bit size overflow in .bbin header");
+    }
 
     /* Single upfront contiguous arena allocations (zero malloc in hot loop) */
-    char *ids = (char *)malloc((size_t)n_items * BIOBIT_ID_LEN);
-    int32_t *db_bias = has_bias ? (int32_t *)malloc((size_t)n_items * sizeof(int32_t)) : NULL;
-    uint64_t *q_planes = (uint64_t *)malloc((size_t)n_items * (size_t)q_stride * sizeof(uint64_t));
-    uint64_t *db_planes = (uint64_t *)malloc((size_t)n_items * (size_t)db_stride * sizeof(uint64_t));
+    char *ids = (char *)malloc((size_t)ids_bytes);
+    int32_t *db_bias = has_bias ? (int32_t *)malloc((size_t)bias_bytes) : NULL;
+    uint64_t *q_planes = (uint64_t *)malloc((size_t)q_bytes);
+    uint64_t *db_planes = (uint64_t *)malloc((size_t)db_bytes);
 
     if (!ids || (has_bias && !db_bias) || !q_planes || !db_planes) {
         die("arena allocation failed");
@@ -298,12 +321,10 @@ int main(int argc, char **argv) {
             die("failed reading db_bias");
         }
     }
-    if (fread(q_planes, sizeof(uint64_t), (size_t)n_items * (size_t)q_stride, fin) !=
-        (size_t)n_items * (size_t)q_stride) {
+    if (fread(q_planes, sizeof(uint64_t), (size_t)q_words, fin) != (size_t)q_words) {
         die("failed reading q_planes");
     }
-    if (fread(db_planes, sizeof(uint64_t), (size_t)n_items * (size_t)db_stride, fin) !=
-        (size_t)n_items * (size_t)db_stride) {
+    if (fread(db_planes, sizeof(uint64_t), (size_t)db_words, fin) != (size_t)db_words) {
         die("failed reading db_planes");
     }
     fclose(fin);
@@ -312,21 +333,20 @@ int main(int argc, char **argv) {
     if (!fout) die("cannot open output TSV");
 
     if (streaming) {
-        /* Streaming mode: only 1 query Top-K buffer (4 KB) + 64 KB I/O buffer */
         static char stream_io_buf[65536];
         setvbuf(fout, stream_io_buf, _IOFBF, sizeof(stream_io_buf));
         HeapItem *row = (HeapItem *)malloc((size_t)topk * sizeof(HeapItem));
         if (!row) die("streaming topk buffer allocation failed");
 
         const uint64_t *q_ptr = q_planes;
-        for (int i = 0; i < n_items; ++i) {
+        for (uint64_t i = 0ULL; i < n_items; ++i) {
             int h_size = biobit_search_one_query(
-                q_ptr, db_planes, db_bias, i,
+                q_ptr, db_planes, db_bias, (int64_t)i,
                 n_items, n_words, q_bits, db_bits, db_stride,
                 topk, row);
-            const char *qid = ids + (size_t)i * BIOBIT_ID_LEN;
+            const char *qid = ids + (size_t)(i * (uint64_t)BIOBIT_ID_LEN);
             for (int k = 0; k < h_size; ++k) {
-                const char *tid = ids + (size_t)row[k].idx * BIOBIT_ID_LEN;
+                const char *tid = ids + (size_t)(row[k].idx * (uint64_t)BIOBIT_ID_LEN);
                 fprintf(fout, "%s\t%s\t%d\n", qid, tid, row[k].score);
             }
             q_ptr += q_stride;
@@ -335,7 +355,12 @@ int main(int argc, char **argv) {
     } else {
         static char io_buf[1 << 20];
         setvbuf(fout, io_buf, _IOFBF, sizeof(io_buf));
-        HeapItem *out_topk = (HeapItem *)malloc((size_t)n_items * (size_t)topk * sizeof(HeapItem));
+        uint64_t out_cnt = 0ULL, out_bytes = 0ULL;
+        if (!bf_mul_u64(n_items, (uint64_t)topk, &out_cnt) ||
+            !bf_mul_u64(out_cnt, sizeof(HeapItem), &out_bytes)) {
+            die("batch out_topk size overflow");
+        }
+        HeapItem *out_topk = (HeapItem *)malloc((size_t)out_bytes);
         if (!out_topk) die("batch out_topk allocation failed");
 
         biobit_search_all_vs_all(
@@ -344,13 +369,13 @@ int main(int argc, char **argv) {
             topk, out_topk);
 
         const HeapItem *row = out_topk;
-        for (int i = 0; i < n_items; ++i) {
-            const char *qid = ids + (size_t)i * BIOBIT_ID_LEN;
+        for (uint64_t i = 0ULL; i < n_items; ++i) {
+            const char *qid = ids + (size_t)(i * (uint64_t)BIOBIT_ID_LEN);
             for (int k = 0; k < topk; ++k) {
-                const char *tid = ids + (size_t)row[k].idx * BIOBIT_ID_LEN;
+                const char *tid = ids + (size_t)(row[k].idx * (uint64_t)BIOBIT_ID_LEN);
                 fprintf(fout, "%s\t%s\t%d\n", qid, tid, row[k].score);
             }
-            row += topk;
+            row += (size_t)topk;
         }
         free(out_topk);
     }

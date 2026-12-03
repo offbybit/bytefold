@@ -34,8 +34,8 @@ static void init_aa_lut(void) {
 typedef struct {
     char **ids;
     char **seqs;
-    int *lens;
-    int n;
+    size_t *lens;
+    size_t n;
 } FastaSet;
 
 static void die(const char *msg) {
@@ -44,36 +44,37 @@ static void die(const char *msg) {
 }
 
 static FastaSet read_fasta(const char *path) {
-    FILE *f = fopen(path, "r");
+    FILE *f = fopen(path, "rb");
     if (!f) die("cannot open fasta");
-    int cap = 16384;
+    size_t cap = 16384U;
     FastaSet fs;
-    fs.ids = (char **)malloc((size_t)cap * sizeof(char *));
-    fs.seqs = (char **)malloc((size_t)cap * sizeof(char *));
-    fs.lens = (int *)malloc((size_t)cap * sizeof(int));
-    fs.n = 0;
+    fs.ids = (char **)malloc(cap * sizeof(char *));
+    fs.seqs = (char **)malloc(cap * sizeof(char *));
+    fs.lens = (size_t *)malloc(cap * sizeof(size_t));
+    fs.n = 0U;
 
     char line[65536];
     char *cur_id = NULL;
-    char *buf = (char *)malloc(65536);
-    int bcap = 65536, blen = 0;
+    size_t bcap = 65536U, blen = 0U;
+    char *buf = (char *)malloc(bcap);
+    if (!fs.ids || !fs.seqs || !fs.lens || !buf) die("OOM reading fasta");
 
-    while (fgets(line, sizeof(line), f)) {
+    while (fgets(line, (int)sizeof(line), f)) {
         size_t l = strlen(line);
-        while (l > 0 && (line[l - 1] == '\n' || line[l - 1] == '\r')) line[--l] = '\0';
-        if (l == 0) continue;
+        while (l > 0U && (line[l - 1U] == '\n' || line[l - 1U] == '\r')) line[--l] = '\0';
+        if (l == 0U) continue;
         if (line[0] == '>') {
             if (cur_id) {
                 if (fs.n == cap) {
-                    cap *= 2;
-                    fs.ids = (char **)realloc(fs.ids, (size_t)cap * sizeof(char *));
-                    fs.seqs = (char **)realloc(fs.seqs, (size_t)cap * sizeof(char *));
-                    fs.lens = (int *)realloc(fs.lens, (size_t)cap * sizeof(int));
+                    cap *= 2U;
+                    fs.ids = (char **)realloc(fs.ids, cap * sizeof(char *));
+                    fs.seqs = (char **)realloc(fs.seqs, cap * sizeof(char *));
+                    fs.lens = (size_t *)realloc(fs.lens, cap * sizeof(size_t));
                 }
                 buf[blen] = '\0';
                 fs.ids[fs.n] = cur_id;
-                fs.seqs[fs.n] = (char *)malloc((size_t)blen + 1);
-                memcpy(fs.seqs[fs.n], buf, (size_t)blen + 1);
+                fs.seqs[fs.n] = (char *)malloc(blen + 1U);
+                memcpy(fs.seqs[fs.n], buf, blen + 1U);
                 fs.lens[fs.n] = blen;
                 fs.n++;
             }
@@ -82,36 +83,46 @@ static FastaSet read_fasta(const char *path) {
             cur_id = (char *)malloc(BIOW_ID_LEN);
             memset(cur_id, 0, BIOW_ID_LEN);
             size_t idl = strlen(line + 1);
-            if (idl >= BIOW_ID_LEN) idl = BIOW_ID_LEN - 1;
+            if (idl >= BIOW_ID_LEN) idl = BIOW_ID_LEN - 1U;
             memcpy(cur_id, line + 1, idl);
             cur_id[idl] = '\0';
-            blen = 0;
+            blen = 0U;
         } else {
-            if (blen + (int)l + 1 > bcap) {
-                while (blen + (int)l + 1 > bcap) bcap *= 2;
-                buf = (char *)realloc(buf, (size_t)bcap);
+            if (blen + l + 1U > bcap) {
+                while (blen + l + 1U > bcap) bcap *= 2U;
+                buf = (char *)realloc(buf, bcap);
             }
             memcpy(buf + blen, line, l);
-            blen += (int)l;
+            blen += l;
         }
     }
     if (cur_id) {
         if (fs.n == cap) {
-            cap *= 2;
-            fs.ids = (char **)realloc(fs.ids, (size_t)cap * sizeof(char *));
-            fs.seqs = (char **)realloc(fs.seqs, (size_t)cap * sizeof(char *));
-            fs.lens = (int *)realloc(fs.lens, (size_t)cap * sizeof(int));
+            cap *= 2U;
+            fs.ids = (char **)realloc(fs.ids, cap * sizeof(char *));
+            fs.seqs = (char **)realloc(fs.seqs, cap * sizeof(char *));
+            fs.lens = (size_t *)realloc(fs.lens, cap * sizeof(size_t));
         }
         buf[blen] = '\0';
         fs.ids[fs.n] = cur_id;
-        fs.seqs[fs.n] = (char *)malloc((size_t)blen + 1);
-        memcpy(fs.seqs[fs.n], buf, (size_t)blen + 1);
+        fs.seqs[fs.n] = (char *)malloc(blen + 1U);
+        memcpy(fs.seqs[fs.n], buf, blen + 1U);
         fs.lens[fs.n] = blen;
         fs.n++;
     }
     free(buf);
     fclose(f);
     return fs;
+}
+
+static void free_fasta(FastaSet *fs) {
+    for (size_t i = 0U; i < fs->n; ++i) {
+        free(fs->ids[i]);
+        free(fs->seqs[i]);
+    }
+    free(fs->ids);
+    free(fs->seqs);
+    free(fs->lens);
 }
 
 static inline void add_tok(uint32_t *counts, uint32_t *touched, int *n_touched, int idx) {
@@ -202,17 +213,19 @@ int main(int argc, char **argv) {
     FastaSet fa = read_fasta(aa_path);
     FastaSet fd = read_fasta(di_path);
     if (fa.n != fd.n) die("AA/3Di fasta count mismatch");
-    int N = fa.n;
+    size_t N = fa.n;
+    if (N > (size_t)INT32_MAX) die("query count exceeds .mwbin v1 limit");
     int n_words = dim >> 6;
 
-    uint64_t *planes = (uint64_t *)calloc((size_t)N * (size_t)q_bits * (size_t)n_words, sizeof(uint64_t));
-    uint32_t *counts = (uint32_t *)calloc(20000, sizeof(uint32_t));
-    uint32_t *touched = (uint32_t *)malloc(20000 * sizeof(uint32_t));
+    uint64_t *planes = (uint64_t *)calloc(N * (size_t)q_bits * (size_t)n_words, sizeof(uint64_t));
+    uint32_t *counts = (uint32_t *)calloc(20000U, sizeof(uint32_t));
+    uint32_t *touched = (uint32_t *)malloc(20000U * sizeof(uint32_t));
     float *z = (float *)malloc((size_t)dim * sizeof(float));
     float *z_rot = (float *)malloc((size_t)dim * sizeof(float));
     float *dn = (float *)malloc((size_t)n_dn * sizeof(float));
-    int8_t *sa = (int8_t *)malloc(65536);
-    int8_t *sd = (int8_t *)malloc(65536);
+    int8_t *sa = (int8_t *)malloc(65536U);
+    int8_t *sd = (int8_t *)malloc(65536U);
+    if (!planes || !counts || !touched || !z || !z_rot || !dn || !sa || !sd) die("scratch alloc failed");
 
     const int nc1 = 8992;
     const int nc2 = 17584;
@@ -223,9 +236,9 @@ int main(int argc, char **argv) {
     const float inv_2lim = (float)(1 << q_bits) / (2.0f * limit);
     const int max_lv = (1 << q_bits) - 1;
 
-    for (int i = 0; i < N; ++i) {
-        int La = fa.lens[i];
-        int Ld = fd.lens[i];
+    for (size_t i = 0U; i < N; ++i) {
+        int La = (fa.lens[i] > 65535U) ? 65535 : (int)fa.lens[i];
+        int Ld = (fd.lens[i] > 65535U) ? 65535 : (int)fd.lens[i];
         for (int k = 0; k < La; ++k) sa[k] = AA_LUT[(unsigned char)fa.seqs[i][k]];
         for (int k = 0; k < Ld; ++k) sd[k] = AA_LUT[(unsigned char)fd.seqs[i][k]];
 
@@ -239,12 +252,12 @@ int main(int argc, char **argv) {
             if (sa[k] >= 0 && sa[k + 2] >= 0) add_tok(counts, touched, &nt, 400 + sa[k] * 20 + sa[k + 2]);
         for (int k = 0; k + 3 < La; ++k) {
             if (sa[k] >= 0 && sa[k + 1] >= 0 && sa[k + 3] >= 0) {
-                uint64_t key = (uint64_t)sa[k] * 400ULL + (uint64_t)sa[k + 1] * 20ULL + (uint64_t)sa[k + 3];
-                add_tok(counts, touched, &nt, 800 + (int)((key * 2654435761ULL) & (uint64_t)(H3 - 1)));
+                uint64_t key = (uint64_t)sa[k] * UINT64_C(400) + (uint64_t)sa[k + 1] * UINT64_C(20) + (uint64_t)sa[k + 3];
+                add_tok(counts, touched, &nt, 800 + (int)((key * UINT64_C(2654435761)) & (uint64_t)(H3 - 1)));
             }
             if (sa[k] >= 0 && sa[k + 2] >= 0 && sa[k + 3] >= 0) {
-                uint64_t key = (uint64_t)sa[k] * 400ULL + (uint64_t)sa[k + 2] * 20ULL + (uint64_t)sa[k + 3];
-                add_tok(counts, touched, &nt, 800 + H3 + (int)((key * 2246822519ULL) & (uint64_t)(H3 - 1)));
+                uint64_t key = (uint64_t)sa[k] * UINT64_C(400) + (uint64_t)sa[k + 2] * UINT64_C(20) + (uint64_t)sa[k + 3];
+                add_tok(counts, touched, &nt, 800 + H3 + (int)((key * UINT64_C(2246822519)) & (uint64_t)(H3 - 1)));
             }
         }
         accum_sparse_view(counts, touched, nt, idf, W_sp, 0.35f, dim, z);
@@ -267,12 +280,12 @@ int main(int argc, char **argv) {
                 add_tok(counts, touched, &nt, 1392 + sd[k] * 400 + sd[k + 1] * 20 + sd[k + 2]);
         for (int k = 0; k + 3 < Ld; ++k) {
             if (sd[k] >= 0 && sd[k + 1] >= 0 && sd[k + 3] >= 0) {
-                uint64_t key = (uint64_t)sd[k] * 400ULL + (uint64_t)sd[k + 1] * 20ULL + (uint64_t)sd[k + 3];
-                add_tok(counts, touched, &nt, 9392 + (int)((key * 2654435761ULL) & (uint64_t)(H3 - 1)));
+                uint64_t key = (uint64_t)sd[k] * UINT64_C(400) + (uint64_t)sd[k + 1] * UINT64_C(20) + (uint64_t)sd[k + 3];
+                add_tok(counts, touched, &nt, 9392 + (int)((key * UINT64_C(2654435761)) & (uint64_t)(H3 - 1)));
             }
             if (sd[k] >= 0 && sd[k + 2] >= 0 && sd[k + 3] >= 0) {
-                uint64_t key = (uint64_t)sd[k] * 400ULL + (uint64_t)sd[k + 2] * 20ULL + (uint64_t)sd[k + 3];
-                add_tok(counts, touched, &nt, 9392 + H3 + (int)((key * 2246822519ULL) & (uint64_t)(H3 - 1)));
+                uint64_t key = (uint64_t)sd[k] * UINT64_C(400) + (uint64_t)sd[k + 2] * UINT64_C(20) + (uint64_t)sd[k + 3];
+                add_tok(counts, touched, &nt, 9392 + H3 + (int)((key * UINT64_C(2246822519)) & (uint64_t)(H3 - 1)));
             }
         }
         accum_sparse_view(counts, touched, nt, idf + nc1, W_sp + (size_t)nc1 * (size_t)dim, 1.00f, dim, z);
@@ -284,8 +297,8 @@ int main(int argc, char **argv) {
             if (sa[k] >= 0 && sd[k] >= 0) add_tok(counts, touched, &nt, sa[k] * 20 + sd[k]);
         for (int k = 0; k + 1 < Lm; ++k) {
             if (sa[k] >= 0 && sd[k] >= 0 && sd[k + 1] >= 0) {
-                uint64_t key = (uint64_t)sa[k] * 400ULL + (uint64_t)sd[k] * 20ULL + (uint64_t)sd[k + 1];
-                add_tok(counts, touched, &nt, 400 + (int)((key * 2654435761ULL) & (uint64_t)(H3 - 1)));
+                uint64_t key = (uint64_t)sa[k] * UINT64_C(400) + (uint64_t)sd[k] * UINT64_C(20) + (uint64_t)sd[k + 1];
+                add_tok(counts, touched, &nt, 400 + (int)((key * UINT64_C(2654435761)) & (uint64_t)(H3 - 1)));
             }
         }
         accum_sparse_view(counts, touched, nt, idf + nc1 + nc2, W_sp + (size_t)(nc1 + nc2) * (size_t)dim, 0.55f, dim, z);
@@ -399,7 +412,7 @@ int main(int argc, char **argv) {
         }
 
         /* Quantize to q_bits planes */
-        uint64_t *dst = planes + (size_t)i * (size_t)q_bits * (size_t)n_words;
+        uint64_t *dst = planes + i * (size_t)q_bits * (size_t)n_words;
         for (int d = 0; d < dim; ++d) {
             float val = z_rot[d];
             if (val < -limit) val = -limit;
@@ -411,7 +424,7 @@ int main(int argc, char **argv) {
             int bit = d & 63;
             uint64_t mask = 1ULL << bit;
             for (int p = 0; p < q_bits; ++p) {
-                if ((qv >> p) & 1) dst[p * n_words + w] |= mask;
+                if ((qv >> p) & 1) dst[(size_t)p * (size_t)n_words + (size_t)w] |= mask;
             }
         }
     }
@@ -420,13 +433,24 @@ int main(int argc, char **argv) {
     FILE *fo = fopen(out_path, "wb");
     if (!fo) die("cannot open out_q.mwbin");
     uint32_t ohdr[8] = {BIOW_MAGIC, 1U, (uint32_t)N, (uint32_t)N, (uint32_t)dim, (uint32_t)q_bits, 0U, 0U};
-    fwrite(ohdr, sizeof(uint32_t), 8, fo);
-    for (int i = 0; i < N; ++i) fwrite(fa.ids[i], 1, BIOW_ID_LEN, fo);
-    for (int i = 0; i < N; ++i) { int32_t st = i; fwrite(&st, sizeof(int32_t), 1, fo); }
-    for (int i = 0; i < N; ++i) { int32_t ct = 1; fwrite(&ct, sizeof(int32_t), 1, fo); }
-    fwrite(planes, sizeof(uint64_t), (size_t)N * (size_t)q_bits * (size_t)n_words, fo);
+    if (fwrite(ohdr, sizeof(uint32_t), 8U, fo) != 8U) die("write mwbin hdr");
+    for (size_t i = 0U; i < N; ++i) {
+        if (fwrite(fa.ids[i], 1U, BIOW_ID_LEN, fo) != BIOW_ID_LEN) die("write id");
+    }
+    for (size_t i = 0U; i < N; ++i) {
+        int32_t st = (int32_t)i;
+        if (fwrite(&st, sizeof(int32_t), 1U, fo) != 1U) die("write win_start");
+    }
+    for (size_t i = 0U; i < N; ++i) {
+        int32_t ct = 1;
+        if (fwrite(&ct, sizeof(int32_t), 1U, fo) != 1U) die("write win_count");
+    }
+    size_t total_words = N * (size_t)q_bits * (size_t)n_words;
+    if (fwrite(planes, sizeof(uint64_t), total_words, fo) != total_words) die("write planes");
     fclose(fo);
 
+    free_fasta(&fd);
+    free_fasta(&fa);
     free(sd); free(sa); free(dn); free(z_rot); free(z); free(touched); free(counts); free(planes);
     free(Q_rot); free(mu); free(W_dn); free(W_sp); free(e_di_w); free(e_aa_w); free(idf);
     return 0;
