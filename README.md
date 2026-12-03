@@ -106,6 +106,6 @@ Released under the [MIT License](LICENSE). See [CITATION.cff](CITATION.cff) for 
 ## Contact
 
 - **Author**: Jie Liu
-- **Email**: jie.liu.research@gmail.com
+- **Email**: lingbulingtu@gmail.com
 - **ORCID**: https://orcid.org/0009-0003-1386-8036
 - **Repository**: https://github.com/offbybit/bytefold
