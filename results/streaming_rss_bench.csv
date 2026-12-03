@@ -1,0 +1,5 @@
+method,mode,wall_median_s,wall_iqr_s,max_rss_mb_median,max_rss_mb_iqr
+v3_64B_2bit_sym,streaming,5.4400,0.7100,3.38,0.12
+v3_64B_2bit_asym4x2,streaming,6.9200,1.2300,4.00,0.12
+v3_128B_2bit_sym,streaming,6.1000,1.1200,4.75,0.00
+v3_128B_2bit_asym4x2,streaming,8.9100,1.1700,6.00,0.12

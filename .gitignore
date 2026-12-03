@@ -1,0 +1,7 @@
+bin/
+figures/
+__pycache__/
+*.o
+*.pyc
+*.pyo
+.DS_Store

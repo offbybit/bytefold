@@ -1,0 +1,19 @@
+N,method,cascade_C,index_mb,max_rss_mb,search_1000q_s,ms_per_query,q_encode_ms,notes
+100000,biobit_128B_full4x2,0,15.64,17.50,4.09,4.090,2.360,128B/prot split-plane
+100000,biobit_128B_cascade_C20000,20000,15.64,17.62,2.43,2.430,2.360,"0 extra bytes, 1.68x vs full4x2"
+250000,biobit_128B_full4x2,0,39.10,40.88,11.07,11.070,2.360,128B/prot split-plane
+250000,biobit_128B_cascade_C20000,20000,39.10,41.38,6.83,6.830,2.360,"0 extra bytes, 1.62x vs full4x2"
+500000,biobit_128B_full4x2,0,78.20,80.00,20.18,20.180,2.360,128B/prot split-plane
+500000,biobit_128B_cascade_C20000,20000,78.20,80.88,11.12,11.120,2.360,"0 extra bytes, 1.81x vs full4x2"
+1000176,biobit_128B_full4x2,0,156.43,158.12,41.32,41.320,2.360,128B/prot split-plane
+1000176,biobit_128B_cascade_C10000,10000,156.43,160.25,17.05,17.050,2.360,"0 extra bytes, 2.42x vs full4x2"
+1000176,biobit_128B_cascade_C20000,20000,156.43,160.12,18.12,18.120,2.360,"0 extra bytes, 2.28x vs full4x2"
+1000176,biobit_128B_cascade_C50000,50000,156.43,160.12,23.66,23.660,2.360,"0 extra bytes, 1.75x vs full4x2"
+100000,foldseek_mode1_ungapped,,39.91,73.04,297.57,297.570,0.000,native 3Di ungapped
+100000,foldseek_mode0_kmer,,39.91,1090.76,140.15,140.150,0.000,Index table: counting k-mers
+250000,foldseek_mode1_ungapped,,103.66,133.39,767.80,767.800,0.000,native 3Di ungapped
+250000,foldseek_mode0_kmer,,103.66,1392.07,299.52,299.520,0.000,Index table: counting k-mers
+500000,foldseek_mode1_ungapped,,210.18,233.23,1537.55,1537.550,0.000,native 3Di ungapped
+500000,foldseek_mode0_kmer,,210.18,1894.18,576.25,576.250,0.000,Index table: counting k-mers
+1000176,foldseek_mode1_ungapped,,423.61,433.75,3081.80,3081.800,0.000,native 3Di ungapped
+1000176,foldseek_mode0_kmer,,423.61,2899.96,1156.30,1156.300,0.000,Index table: counting k-mers

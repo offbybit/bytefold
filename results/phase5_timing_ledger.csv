@@ -1,0 +1,6 @@
+stage,implementation,total_11211_s,per_query_ms,max_rss_mb,notes
+offline_db_build,python_scipy_1core,239.92,,,feat=25.48s svd=213.02s pack+anchor1024=1.42s
+online_query_encode,python_1core,35.73,34.447,,batch_all vs 200-query single-call mean
+online_query_encode,c99_biobit_encode_query,13.13,1.171,77.75,SF_R500=0.7655 1stFP=0.1990
+online_c99_retrieval,c99_biobit_mw_search_1core,10.24,0.913,6.50,5x median IQR=0.11s
+online_total_c99_e2e_stage1,c99_encode+c99_search,23.37,2.085,6.50,honest full Stage-1 (query encode + search)

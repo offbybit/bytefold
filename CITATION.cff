@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use ByteFold in your research, please cite it using the metadata below."
+type: software
+title: "ByteFold: Ultra-Low-Bit, Zero-Multiplication Multi-View Prefiltering for Structural Protein Homology Search"
+version: 1.0.0
+date-released: "2026-12-03"
+license: MIT
+authors:
+  - family-names: "Liu"
+    given-names: "Jie"
+    email: "jie.liu.research@gmail.com"
+    orcid: "https://orcid.org/0009-0003-1386-8036"
+repository-code: "https://github.com/offbybit/bytefold"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.XXXXXXX"
+    description: "Zenodo archival DOI (to be assigned upon v1.0.0 release)"
+keywords:
+  - protein structure search
+  - remote homology detection
+  - ultra-low-bit quantization
+  - bit-serial popcount
+  - Foldseek
+  - 3Di alphabet
+  - prefiltering

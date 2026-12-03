@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Universal ISA disassembly audit script for biobit C99 hot loops.
+# Verifies zero multiplication / floating-point multiplication instructions
+# inside the target scoring function(s) via objdump -d.
+#
+# Usage:
+#   ./audit_isa.sh <binary_path> [symbol_name]
+# Example:
+#   ./audit_isa.sh exp01_3di/bin/biobit_v0 score_all_vs_all
+
+set -euo pipefail
+
+if [[ $# -lt 1 ]]; then
+    echo "Usage: $0 <binary_path> [symbol_name]" >&2
+    exit 2
+fi
+
+BIN_PATH="$1"
+SYMBOL="${2:-}"
+
+if [[ ! -f "$BIN_PATH" ]]; then
+    echo "[AUDIT FAIL] Binary not found: $BIN_PATH" >&2
+    exit 1
+fi
+
+if ! command -v objdump >/dev/null 2>&1; then
+    echo "[AUDIT FAIL] objdump not found in PATH" >&2
+    exit 1
+fi
+
+# Forbidden mnemonics in integer bitwise / popcnt hot loops:
+# - Integer multiply: mul, imul, mulx, pmul*, vpmul*
+# - Floating-point multiply / FMA: fmul*, mulss, mulsd, mulps, mulpd, vmul*, vfmadd*, vfmsub*, vfnmadd*, vfnmsub*
+FORBIDDEN_REGEX='\b(i?mul[bwlq]?|mulx|fmul[psl]?|mul[sp][sd]|v?p?mul[a-z0-9]*|v?fn?m(add|sub)[a-z0-9]*)\b'
+
+TMP_DISASM="$(mktemp)"
+trap 'rm -f "$TMP_DISASM"' EXIT
+
+if [[ -n "$SYMBOL" ]]; then
+    objdump -d --disassemble="$SYMBOL" "$BIN_PATH" > "$TMP_DISASM"
+    if ! grep -q "<${SYMBOL}>:" "$TMP_DISASM"; then
+        echo "[AUDIT FAIL] Symbol '${SYMBOL}' not found in ${BIN_PATH}" >&2
+        exit 1
+    fi
+    SCOPE_DESC="symbol '${SYMBOL}'"
+else
+    objdump -d "$BIN_PATH" > "$TMP_DISASM"
+    SCOPE_DESC="entire binary"
+fi
+
+# Extract only instruction lines (hex address + colon + bytes + mnemonic)
+INST_LINES="$(grep -E '^[[:space:]]*[0-9a-f]+:' "$TMP_DISASM" || true)"
+TOTAL_INST="$(printf '%s\n' "$INST_LINES" | grep -c . || true)"
+POPCNT_COUNT="$(printf '%s\n' "$INST_LINES" | grep -Eic '\bpopcnt\b' || true)"
+
+# Check mnemonic column (after the second tab in standard objdump -d output)
+VIOLATIONS="$(printf '%s\n' "$INST_LINES" | awk -F'\t' 'NF>=3 {print $0}' | grep -Ei "\t${FORBIDDEN_REGEX}" || true)"
+
+echo "========================================"
+echo " biobit ISA Disassembly Audit"
+echo "========================================"
+echo "Binary : $BIN_PATH"
+echo "Scope  : $SCOPE_DESC"
+echo "Total instructions : $TOTAL_INST"
+echo "POPCNT instructions: $POPCNT_COUNT"
+
+if [[ -n "$VIOLATIONS" ]]; then
+    VIOL_COUNT="$(printf '%s\n' "$VIOLATIONS" | grep -c .)"
+    echo "Status : FAIL (${VIOL_COUNT} forbidden multiply/FP-mul instructions found)"
+    echo "----------------------------------------"
+    printf '%s\n' "$VIOLATIONS" | head -n 30
+    echo "========================================"
+    exit 1
+else
+    echo "Status : PASS (0 multiply / FP-mul instructions)"
+    echo "========================================"
+    exit 0
+fi

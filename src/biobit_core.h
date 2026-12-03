@@ -1,0 +1,133 @@
+#ifndef BIOBIT_CORE_H
+#define BIOBIT_CORE_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+/*
+ * Exact signed bit-serial inner product using ONLY XOR, __builtin_popcountll,
+ * bit-shifts, and integer add/sub (ZERO multiplications, ZERO floating-point).
+ *
+ * Encoding convention:
+ *   Each coordinate d in [0, D-1] is quantized to an unsigned b-bit integer
+ *     v_d = sum_{p=0}^{b-1} (bit(d, p) << p)   in [0, 2^b - 1]
+ *   representing the centered odd signed integer:
+ *     s_d = 2 * v_d - (2^b - 1) = sum_{p=0}^{b-1} (2 * bit(d, p) - 1) << p
+ *   Therefore:
+ *     sum_{d=0}^{D-1} s_q[d] * s_t[d]
+ *       = sum_{p=0}^{b_q-1} sum_{r=0}^{b_t-1}
+ *           (D - 2 * popcnt(Q_p XOR T_r)) << (p + r)
+ *
+ * Bit-plane layout for one protein (contiguous, W = D / 64 uint64_t words/plane):
+ *   plane p occupies words [p * W .. p * W + W - 1], with p = 0 (LSB) .. b-1 (MSB).
+ */
+
+/* 20-line naive scalar reference function for differential testing */
+static inline int32_t biobit_score_scalar_ref(
+    const uint64_t *q_planes, int q_bits,
+    const uint64_t *t_planes, int t_bits,
+    int n_words) {
+    int32_t total = 0;
+    int32_t q_offset = (1 << q_bits) - 1;
+    int32_t t_offset = (1 << t_bits) - 1;
+    for (int w = 0; w < n_words; ++w) {
+        for (int bit = 0; bit < 64; ++bit) {
+            int32_t qv = 0, tv = 0;
+            for (int p = 0; p < q_bits; ++p)
+                qv |= (int32_t)((q_planes[p * n_words + w] >> bit) & 1ULL) << p;
+            for (int r = 0; r < t_bits; ++r)
+                tv |= (int32_t)((t_planes[r * n_words + w] >> bit) & 1ULL) << r;
+            total += ((qv << 1) - q_offset) * ((tv << 1) - t_offset);
+        }
+    }
+    return total;
+}
+
+/* General zero-multiplication bit-serial kernel (works for any q_bits, t_bits >= 1) */
+static inline int32_t biobit_score_bitserial_inline(
+    const uint64_t *q_planes, int q_bits,
+    const uint64_t *t_planes, int t_bits,
+    int n_words) {
+    int32_t dim = n_words << 6;
+    int32_t acc = 0;
+    const uint64_t *qp = q_planes;
+    for (int p = 0; p < q_bits; ++p) {
+        const uint64_t *tp = t_planes;
+        for (int r = 0; r < t_bits; ++r) {
+            int32_t hd = 0;
+            for (int w = 0; w < n_words; ++w) {
+                hd += __builtin_popcountll(qp[w] ^ tp[w]);
+            }
+            acc += (dim << (p + r)) - (hd << (p + r + 1));
+            tp += n_words;
+        }
+        qp += n_words;
+    }
+    return acc;
+}
+
+/* Specialized fast zero-multiply kernels for 1x1, 2x2, 4x2, 6x2, 4x4 */
+static inline int32_t biobit_score_1x1_inline(
+    const uint64_t *q, const uint64_t *t, int n_words) {
+    int32_t hd = 0;
+    for (int w = 0; w < n_words; ++w) {
+        hd += __builtin_popcountll(q[w] ^ t[w]);
+    }
+    return (n_words << 6) - (hd << 1);
+}
+
+static inline int32_t biobit_score_2x2_inline(
+    const uint64_t *q, const uint64_t *t, int n_words) {
+    const uint64_t *q0 = q;
+    const uint64_t *q1 = q + n_words;
+    const uint64_t *t0 = t;
+    const uint64_t *t1 = t + n_words;
+    int32_t h00 = 0, h01 = 0, h10 = 0, h11 = 0;
+    for (int w = 0; w < n_words; ++w) {
+        uint64_t qa = q0[w], qb = q1[w];
+        uint64_t ta = t0[w], tb = t1[w];
+        h00 += __builtin_popcountll(qa ^ ta);
+        h01 += __builtin_popcountll(qa ^ tb);
+        h10 += __builtin_popcountll(qb ^ ta);
+        h11 += __builtin_popcountll(qb ^ tb);
+    }
+    int32_t dim = n_words << 6;
+    /* (dim - 2*h00) + 2*(dim - 2*h01) + 2*(dim - 2*h10) + 4*(dim - 2*h11)
+     * = 9*dim - 2*(h00 + 2*(h01 + h10) + 4*h11)
+     * Note: 9*dim = (dim << 3) + dim (zero multiply!) */
+    int32_t weighted_hd = h00 + ((h01 + h10) << 1) + (h11 << 2);
+    return ((dim << 3) + dim) - (weighted_hd << 1);
+}
+
+static inline int32_t biobit_score_4x2_inline(
+    const uint64_t *q, const uint64_t *t, int n_words) {
+    const uint64_t *q0 = q;
+    const uint64_t *q1 = q0 + n_words;
+    const uint64_t *q2 = q1 + n_words;
+    const uint64_t *q3 = q2 + n_words;
+    const uint64_t *t0 = t;
+    const uint64_t *t1 = t0 + n_words;
+    int32_t h0 = 0, h1 = 0, h2 = 0, h3 = 0, h4 = 0;
+    for (int w = 0; w < n_words; ++w) {
+        uint64_t ta = t0[w], tb = t1[w];
+        uint64_t a0 = q0[w], a1 = q1[w], a2 = q2[w], a3 = q3[w];
+        /* Group by identical shift weight (p + r):
+         * weight 0: (0,0)
+         * weight 1: (0,1), (1,0)
+         * weight 2: (1,1), (2,0)
+         * weight 3: (2,1), (3,0)
+         * weight 4: (3,1) */
+        h0 += __builtin_popcountll(a0 ^ ta);
+        h1 += __builtin_popcountll(a0 ^ tb) + __builtin_popcountll(a1 ^ ta);
+        h2 += __builtin_popcountll(a1 ^ tb) + __builtin_popcountll(a2 ^ ta);
+        h3 += __builtin_popcountll(a2 ^ tb) + __builtin_popcountll(a3 ^ ta);
+        h4 += __builtin_popcountll(a3 ^ tb);
+    }
+    int32_t dim = n_words << 6;
+    /* Constant = 15 * 3 * dim = 45 * dim = (32 + 8 + 4 + 1) * dim */
+    int32_t c_dim = (dim << 5) + (dim << 3) + (dim << 2) + dim;
+    int32_t weighted_hd = h0 + (h1 << 1) + (h2 << 2) + (h3 << 3) + (h4 << 4);
+    return c_dim - (weighted_hd << 1);
+}
+
+#endif /* BIOBIT_CORE_H */

@@ -1,0 +1,13 @@
+method,subset,level,num_queries,recall_at_100,recall_at_500,sens_at_1st_fp,wall_median_s,wall_iqr_s,max_rss_mb_median,max_rss_mb_iqr
+foldseek_prefilter_mode1,all,Family,8975,0.806469,0.910096,0.571611,188.0800,3.2200,63.84,0.00
+foldseek_prefilter_mode1,all,Superfamily (remote),8636,0.490034,0.698405,0.223956,188.0800,3.2200,63.84,0.00
+foldseek_prefilter_mode1,all,Fold,5488,0.157247,0.398256,0.018327,188.0800,3.2200,63.84,0.00
+foldseek_prefilter_mode1,rare_sf_le5,Family,1664,0.877654,0.940956,0.663562,188.0800,3.2200,63.84,0.00
+foldseek_prefilter_mode1,rare_sf_le5,Superfamily (remote),922,0.637563,0.793565,0.380694,188.0800,3.2200,63.84,0.00
+foldseek_prefilter_mode1,rare_sf_le5,Fold,1367,0.193487,0.45071,0.019423,188.0800,3.2200,63.84,0.00
+foldseek_prefilter_mode0,all,Family,8975,0.791955,0.882091,0.566291,464.6800,2.8500,933.94,0.11
+foldseek_prefilter_mode0,all,Superfamily (remote),8636,0.483875,0.682261,0.221311,464.6800,2.8500,933.94,0.11
+foldseek_prefilter_mode0,all,Fold,5488,0.150488,0.36873,0.017203,464.6800,2.8500,933.94,0.11
+foldseek_prefilter_mode0,rare_sf_le5,Family,1664,0.838792,0.886919,0.647837,464.6800,2.8500,933.94,0.11
+foldseek_prefilter_mode0,rare_sf_le5,Superfamily (remote),922,0.623463,0.760575,0.376265,464.6800,2.8500,933.94,0.11
+foldseek_prefilter_mode0,rare_sf_le5,Fold,1367,0.170048,0.379716,0.017489,464.6800,2.8500,933.94,0.11
