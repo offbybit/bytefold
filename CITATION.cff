@@ -13,8 +13,8 @@ authors:
 repository-code: "https://github.com/offbybit/bytefold"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.XXXXXXX"
-    description: "Zenodo archival DOI (to be assigned upon v1.0.0 release)"
+    value: "10.5281/zenodo.24769631"
+    description: "Zenodo archival snapshot for ByteFold v1.0.0"
 keywords:
   - protein structure search
   - remote homology detection
