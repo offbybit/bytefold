@@ -303,12 +303,22 @@ sha_eq "${TMP_DIR}/fs_anc_t1.cbin" "${TMP_DIR}/fs_anc_t8.cbin" "Anchor-CSLS -t 1
 # ------------------------------------------------------------------
 echo ""
 echo "=== [Test 2] Cascade Search Determinism (-t 1 vs -t 8, --low-mem vs default, v1 vs v2) ==="
-"$SRC_BIN" "${TMP_DIR}/anc_4b.cbin" "${TMP_DIR}/fs_anc_t1.cbin" "${TMP_DIR}/res_c40_t1.tsv" 20 40 -t 1 --idmap "${TMP_DIR}/fs_t1.idmap"
-"$SRC_BIN" "${TMP_DIR}/anc_4b.cbin" "${TMP_DIR}/fs_anc_t1.cbin" "${TMP_DIR}/res_c40_t8.tsv" 20 40 -t 8 --idmap "${TMP_DIR}/fs_t1.idmap"
+"$SRC_BIN" "${TMP_DIR}/anc_4b.cbin" "${TMP_DIR}/fs_anc_t1.cbin" "${TMP_DIR}/res_c40_t1.tsv" 20 40 -t 1 --idmap "${TMP_DIR}/fs_t1.idmap" --latency-log "${TMP_DIR}/lat_t1.tsv"
+"$SRC_BIN" "${TMP_DIR}/anc_4b.cbin" "${TMP_DIR}/fs_anc_t1.cbin" "${TMP_DIR}/res_c40_t8.tsv" 20 40 -t 8 --idmap "${TMP_DIR}/fs_t1.idmap" --latency-log "${TMP_DIR}/lat_t8.tsv"
 "$SRC_BIN" "${TMP_DIR}/anc_4b.cbin" "${TMP_DIR}/fs_anc_t1.cbin" "${TMP_DIR}/res_c40_lowmem_t1.tsv" 20 40 -t 1 --low-mem --idmap "${TMP_DIR}/fs_t1.idmap"
 "$SRC_BIN" "${TMP_DIR}/anc_4b.cbin" "${TMP_DIR}/fs_anc_t1.cbin" "${TMP_DIR}/res_c40_lowmem_t8.tsv" 20 40 -t 8 --low-mem --idmap "${TMP_DIR}/fs_t1.idmap"
 "$SRC_BIN" "${TMP_DIR}/anc_4b.cbin" "${TMP_DIR}/fs_anc_t1.cbin" "${TMP_DIR}/res_c0_def.tsv" 20 0 -t 1
 "$SRC_BIN" "${TMP_DIR}/anc_4b.cbin" "${TMP_DIR}/fs_anc_t1.cbin" "${TMP_DIR}/res_c0_lowmem.tsv" 20 0 -t 4 --low-mem
+
+python3 - "${TMP_DIR}/lat_t1.tsv" "${TMP_DIR}/lat_t8.tsv" <<'PYEOF'
+import math, sys
+for p in sys.argv[1:]:
+    rows = [l.strip().split("\t") for l in open(p) if l.strip()]
+    assert len(rows) == 32, f"{p}: expected 32 latency rows, got {len(rows)}"
+    for i, r in enumerate(rows):
+        assert int(r[0]) == i and math.isfinite(float(r[2])) and float(r[2]) > 0.0
+print("  [PASS] --latency-log verified: 32/32 deterministic query-order positive latency rows (-t 1 & -t 8)")
+PYEOF
 
 sha_eq "${TMP_DIR}/res_c40_t1.tsv" "${TMP_DIR}/res_c40_t8.tsv"        "Cascade C=40: -t 1 vs -t 8 TSV"
 sha_eq "${TMP_DIR}/res_c40_t1.tsv" "${TMP_DIR}/res_c40_lowmem_t1.tsv" "Cascade C=40: default vs --low-mem (-t 1) exact tie order"

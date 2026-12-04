@@ -177,4 +177,15 @@ if [[ "$DOWNLOAD_214M" == "1" ]]; then
     check_and_prepare_db "afdb214m" "Alphafold/UniProt"
 fi
 
+# Run strict automated Stage-0 raw DB verification gate (fails non-zero on any hard error)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VERIFY_TARGET="all"
+if [[ "$DOWNLOAD_54M" == "1" && "$DOWNLOAD_214M" != "1" ]]; then
+    VERIFY_TARGET="afdb50"
+elif [[ "$DOWNLOAD_54M" != "1" && "$DOWNLOAD_214M" == "1" ]]; then
+    VERIFY_TARGET="afdb214m"
+fi
+echo "[Stage 0] Running strict Stage-0 raw DB verification gate (target=${VERIFY_TARGET})..."
+python3 "${SCRIPT_DIR}/verify_stage0_raw.py" --data-dir "$DATA_DIR" --db "$VERIFY_TARGET"
+
 echo "[Stage 0] All requested AFDB downloads verified on ${DATA_DIR}."

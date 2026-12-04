@@ -34,10 +34,17 @@ static inline int omp_get_thread_num(void) { return 0; }
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "biobit_core.h"
 #include "bytefold_format.h"
+
+static inline double monotonic_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec * 1000.0 + (double)ts.tv_nsec * 1e-6;
+}
 
 /* 16-byte power-of-2 struct so heap indexing uses shifts/adds (ZERO imul!) */
 typedef struct {
@@ -395,7 +402,7 @@ static inline const char *idmap_get(const IdmapFile *m, uint64_t idx) {
 static void print_usage(const char *prog) {
     fprintf(stderr,
             "Usage: %s <query.cbin> <db.cbin> <out.tsv> [topk=500] [cascade_C=0] "
-            "[--skip-self] [-t threads=1] [--low-mem] [--idmap db.idmap]\n",
+            "[--skip-self] [-t threads=1] [--low-mem] [--idmap db.idmap] [--latency-log lat.tsv]\n",
             prog);
 }
 
@@ -406,6 +413,7 @@ int main(int argc, char **argv) {
     int n_threads = 1;
     int low_mem = 0;
     const char *idmap_path = NULL;
+    const char *latency_log_path = NULL;
 
     for (int a = 1; a < argc; ++a) {
         if (strcmp(argv[a], "--skip-self") == 0) {
@@ -419,6 +427,9 @@ int main(int argc, char **argv) {
         } else if (strcmp(argv[a], "--idmap") == 0) {
             if (a + 1 >= argc) die("--idmap requires a file path");
             idmap_path = argv[++a];
+        } else if (strcmp(argv[a], "--latency-log") == 0) {
+            if (a + 1 >= argc) die("--latency-log requires a file path");
+            latency_log_path = argv[++a];
         } else if (strcmp(argv[a], "-h") == 0 || strcmp(argv[a], "--help") == 0) {
             print_usage(argv[0]);
             return 0;
@@ -503,11 +514,20 @@ int main(int argc, char **argv) {
     char *io_buf = (char *)malloc(262144U);
     if (io_buf) setvbuf(fout, io_buf, _IOFBF, 262144U);
 
+    FILE *flat = NULL;
+    if (latency_log_path) {
+        flat = fopen(latency_log_path, "w");
+        if (!flat) die("cannot open --latency-log file");
+    }
+
     /* Chunked query-parallel execution with strictly deterministic query-order output */
     uint64_t q_chunk = (qf.hdr.n_items < 256ULL) ? qf.hdr.n_items : 256ULL;
     HeapItem *chunk_rows = (HeapItem *)malloc((size_t)q_chunk * (size_t)topk * sizeof(HeapItem));
     int *chunk_hsizes = (int *)malloc((size_t)q_chunk * sizeof(int));
-    if (!chunk_rows || !chunk_hsizes) die("OOM allocating query chunk result buffer");
+    double *chunk_lat_ms = flat ? (double *)malloc((size_t)q_chunk * sizeof(double)) : NULL;
+    if (!chunk_rows || !chunk_hsizes || (flat && !chunk_lat_ms)) {
+        die("OOM allocating query chunk result buffer");
+    }
 
     for (uint64_t q_base = 0ULL; q_base < qf.hdr.n_items; q_base += q_chunk) {
         uint64_t cur_n = qf.hdr.n_items - q_base;
@@ -519,6 +539,7 @@ int main(int argc, char **argv) {
             uint64_t qi = q_base + li;
             size_t q_off = (size_t)(qi * (uint64_t)n_words);
             int64_t skip_idx = skip_self ? (int64_t)qi : (int64_t)-1;
+            double t0 = chunk_lat_ms ? monotonic_ms() : 0.0;
             chunk_hsizes[li] = biobit_cascade_search_one_query(
                 qf.planes[0] + q_off,
                 qf.planes[1] + q_off,
@@ -535,11 +556,18 @@ int main(int argc, char **argv) {
                 thr_hd[tid],
                 thr_hist[tid],
                 chunk_rows + (size_t)li * (size_t)topk);
+            if (chunk_lat_ms) {
+                double dt = monotonic_ms() - t0;
+                chunk_lat_ms[li] = (dt > 0.0) ? dt : 1e-6;
+            }
         }
 
         for (uint64_t li = 0ULL; li < cur_n; ++li) {
             uint64_t qi = q_base + li;
             const char *qid = qf.ids + (size_t)(qi * (uint64_t)BF_CBIN_ID_LEN);
+            if (flat) {
+                fprintf(flat, "%llu\t%s\t%.6f\n", (unsigned long long)qi, qid, chunk_lat_ms[li]);
+            }
             const HeapItem *row = chunk_rows + (size_t)li * (size_t)topk;
             int h_size = chunk_hsizes[li];
             for (int k = 0; k < h_size; ++k) {
@@ -551,6 +579,8 @@ int main(int argc, char **argv) {
         }
     }
 
+    if (flat) fclose(flat);
+    free(chunk_lat_ms);
     fclose(fout);
     free(io_buf);
     free(chunk_hsizes);
