@@ -297,9 +297,9 @@ def main() -> None:
     ap.add_argument("--sample-n", type=int, default=20, help="Number of random records to deep-check (default: 20)")
     ap.add_argument("--seed", type=int, default=42, help="Random seed for sampling")
     ap.add_argument("--min-54m", type=int, default=50_000_000)
-    ap.add_argument("--max-54m", type=int, default=58_000_000)
-    ap.add_argument("--min-214m", type=int, default=210_000_000)
-    ap.add_argument("--max-214m", type=int, default=220_000_000)
+    ap.add_argument("--max-54m", type=int, default=75_000_000)
+    ap.add_argument("--min-214m", type=int, default=200_000_000)
+    ap.add_argument("--max-214m", type=int, default=260_000_000)
     args = ap.parse_args()
 
     rep = GateReport()

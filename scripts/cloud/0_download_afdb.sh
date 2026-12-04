@@ -170,7 +170,7 @@ PYEOF
 }
 
 if [[ "$DOWNLOAD_54M" == "1" ]]; then
-    check_and_prepare_db "afdb50" "Alphafold/UniProt50"
+    check_and_prepare_db "afdb50" "Alphafold/UniProt50-minimal"
 fi
 
 if [[ "$DOWNLOAD_214M" == "1" ]]; then

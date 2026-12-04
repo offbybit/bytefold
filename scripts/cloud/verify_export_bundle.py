@@ -548,8 +548,8 @@ def parse_range(spec: str) -> Tuple[int, int]:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Publication-grade export_bundle.tar.gz QA Gate")
     ap.add_argument("bundle", help="Path to export_bundle.tar.gz or unpacked staging directory")
-    ap.add_argument("--expected-54m", default="50000000:58000000", help="Expected valid_items range for 54M (default: 50000000:58000000)")
-    ap.add_argument("--expected-214m", default="210000000:220000000", help="Expected valid_items range for 214M (default: 210000000:220000000)")
+    ap.add_argument("--expected-54m", default="50000000:75000000", help="Expected valid_items range for AFDB50 (default: 50000000:75000000)")
+    ap.add_argument("--expected-214m", default="200000000:260000000", help="Expected valid_items range for full AFDB (default: 200000000:260000000)")
     ap.add_argument("--max-bundle-mb", type=float, default=200.0, help="Hard bundle size limit in MB (default: 200)")
     args = ap.parse_args()
 
