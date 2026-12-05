@@ -513,21 +513,27 @@ def check_alignment_tsv(rep: GateReport, root: str, rel_path: str, label: str) -
     n_rows = 0
     bad_cols = 0
     bad_tm = 0
+    ncols_seen = set()
     with opener(fp, "rt", encoding="utf-8") as f:
         for line in f:
             s = line.rstrip("\n")
             if not s:
                 continue
             p = s.split("\t")
-            if len(p) != 9:
+            if len(p) not in (9, 10):
                 bad_cols += 1
                 continue
+            ncols_seen.add(len(p))
             try:
                 fident = float(p[2]); alnlen = int(p[3]); ev = float(p[4]); bits = float(p[5])
                 atm = float(p[6]); qtm = float(p[7]); ttm = float(p[8])
-                if not all(math.isfinite(x) for x in (fident, ev, bits, atm, qtm, ttm)) or alnlen <= 0:
+                lddt = float(p[9]) if len(p) == 10 else None
+                vals = (fident, ev, bits, atm, qtm, ttm) + ((lddt,) if lddt is not None else ())
+                if not all(math.isfinite(x) for x in vals) or alnlen <= 0:
                     bad_tm += 1
                 elif not (0.0 <= atm <= 1.0 and 0.0 <= qtm <= 1.0 and 0.0 <= ttm <= 1.0):
+                    bad_tm += 1
+                elif lddt is not None and not (0.0 <= lddt <= 1.0):
                     bad_tm += 1
             except ValueError:
                 bad_tm += 1
@@ -537,7 +543,8 @@ def check_alignment_tsv(rep: GateReport, root: str, rel_path: str, label: str) -
     elif bad_cols > 0 or bad_tm > 0:
         rep.fail(f"aln:{label}", f"rows={n_rows}, bad_cols={bad_cols}, out_of_range_tm={bad_tm}")
     else:
-        rep.ok(f"aln:{label}", f"{n_rows:,} alignments valid (9 cols, all TM-scores in [0.0, 1.0])")
+        col_desc = "/".join(str(c) for c in sorted(ncols_seen))
+        rep.ok(f"aln:{label}", f"{n_rows:,} alignments valid ({col_desc} cols, all TM/lDDT in [0.0, 1.0])")
 
 
 def parse_range(spec: str) -> Tuple[int, int]:
