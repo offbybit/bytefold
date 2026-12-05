@@ -648,6 +648,11 @@ if [[ ! -f "$DONE_44" ]]; then
         "${W44}/exact_c0.tsv" "${W44}/cascade_c.tsv" "$CASCADE_C" \
         "${DEEP_DIR}/stratified_recall_66m.csv"
 
+    python3 "$METRICS_PY" diagnostics \
+        "$TRUTH_54M_GZ" \
+        "${W44}/exact_c0.tsv" "${W44}/cascade_c.tsv" "$CASCADE_C" \
+        "${DEEP_DIR}/recall_diagnostics_66m.json"
+
     rm -rf "$W44"
     date -u +"%Y-%m-%dT%H:%M:%SZ" > "$DONE_44"
 else
@@ -937,13 +942,14 @@ PYEOF
     DEEP_VER_GZ="${DEEP_DIR}/dark_proteome_deep_verified.tsv.gz"
     gzip -c -6 "$V_TSV_46" > "$DEEP_VER_GZ"
 
-    # Refresh final dark_top50_cases.json (both top-level RES_DIR and deep_bench/)
-    python3 "$TOP50_PY" "$DEEP_VER_GZ" "${RES_DIR}/dark_top50_cases.json" \
+    # Write Stage 4.6 Top-50 (12-col with qlen/tlen) to dedicated deep_bench/ file
+    # WITHOUT overwriting Stage 3's richer /data/results/dark_top50_cases.json
+    DEEP_TOP50_JSON="${DEEP_DIR}/dark_top50_deep2000.json"
+    python3 "$TOP50_PY" "$DEEP_VER_GZ" "$DEEP_TOP50_JSON" \
         --curated-tsv "$CURATED_DARK_TSV" --top-n 50
-    cp -f "${RES_DIR}/dark_top50_cases.json" "${DEEP_DIR}/dark_top50_cases.json"
 
     # Write compact TM-score interval summary stats
-    python3 - "${RES_DIR}/dark_top50_cases.json" "${DEEP_DIR}/dark_proteome_deep_stats.json" "${LOG_DIR}/4_6_dark_deep_align.time" "$DEEP_VERIFY_PAIRS" <<'PYEOF'
+    python3 - "$DEEP_TOP50_JSON" "${DEEP_DIR}/dark_proteome_deep_stats.json" "${LOG_DIR}/4_6_dark_deep_align.time" "$DEEP_VERIFY_PAIRS" <<'PYEOF'
 import json, sys
 top50 = json.load(open(sys.argv[1]))
 stats = {

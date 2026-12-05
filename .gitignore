@@ -2,6 +2,7 @@ bin/
 figures/
 models/*.benc
 models/*.cbin
+results/cloud_bundle_*/
 __pycache__/
 *.o
 *.pyc

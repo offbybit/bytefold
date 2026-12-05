@@ -298,6 +298,98 @@ def compute_stratified_recall(
     return csv_rows
 
 
+def compute_recall_diagnostics(
+    truth_tsv: str,
+    modes: List[Tuple[str, int, str]],
+) -> Dict[str, Any]:
+    """
+    Compute 4 diagnostic recall suites against Foldseek 66.7M truth (zero extra search):
+      1. Global-homolog Recall@100/500/1000/5000 (qtm>=0.5 & ttm>=0.5; qtm>=0.7 & ttm>=0.7)
+      2. Cap-normalized Recall@100/500: hits / min(K, |GT|)
+      3. Top-10 & Top-50 strongest Foldseek homologs (sorted by alntmscore desc) coverage at K=100/500/1000/5000
+      4. Query-level Hit@100/500 (>=1 truth hit) & Precision@100/500
+    """
+    truth_rows = load_truth_pairs(truth_tsv)
+    ks_full = (100, 500, 1000, 5000)
+    ks_short = (100, 500)
+
+    by_q_all: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+    gt_all: Dict[str, Set[str]] = defaultdict(set)
+    gt_glob05: Dict[str, Set[str]] = defaultdict(set)
+    gt_glob07: Dict[str, Set[str]] = defaultdict(set)
+
+    for r in truth_rows:
+        q, t = r["q_acc"], r["t_acc"]
+        if r["alntm"] >= 0.50:
+            by_q_all[q].append(r)
+            gt_all[q].add(t)
+        if r["qtm"] >= 0.50 and r["ttm"] >= 0.50:
+            gt_glob05[q].add(t)
+        if r["qtm"] >= 0.70 and r["ttm"] >= 0.70:
+            gt_glob07[q].add(t)
+
+    gt_top10: Dict[str, Set[str]] = {}
+    gt_top50: Dict[str, Set[str]] = {}
+    for q, lst in by_q_all.items():
+        lst_sorted = sorted(lst, key=lambda x: (x["alntm"], x["qtm"], x["ttm"]), reverse=True)
+        gt_top10[q] = {x["t_acc"] for x in lst_sorted[:10]}
+        gt_top50[q] = {x["t_acc"] for x in lst_sorted[:50]}
+
+    def cap_norm_hit_prec(tmap: Dict[str, Set[str]], plookup: Dict[str, List[str]], ks: Sequence[int]) -> Dict[str, Any]:
+        valid_qs = [q for q, tset in tmap.items() if tset]
+        out: Dict[str, Any] = {
+            "n_queries": len(valid_qs),
+            "n_truth_pairs": sum(len(tmap[q]) for q in valid_qs),
+        }
+        for k in ks:
+            if not valid_qs:
+                out[f"cap_norm_recall_at_{k}"] = 0.0
+                out[f"hit_at_{k}"] = 0.0
+                out[f"precision_at_{k}"] = 0.0
+                continue
+            cn_vals, hit_vals, prec_vals = [], [], []
+            for q in valid_qs:
+                tset = tmap[q]
+                plist = plookup.get(q) or plookup.get(q[:31]) or plookup.get(extract_acc(q)) or []
+                topk_list = plist[:k]
+                hits = len(tset & set(topk_list))
+                cn_vals.append(hits / float(min(k, len(tset))))
+                hit_vals.append(1.0 if hits >= 1 else 0.0)
+                denom_p = min(k, len(topk_list)) if topk_list else k
+                prec_vals.append(hits / float(max(1, denom_p)))
+            out[f"cap_norm_recall_at_{k}"] = round(sum(cn_vals) / float(len(valid_qs)), 6)
+            out[f"hit_at_{k}"] = round(sum(hit_vals) / float(len(valid_qs)), 6)
+            out[f"precision_at_{k}"] = round(sum(prec_vals) / float(len(valid_qs)), 6)
+        return out
+
+    gt_sizes = sorted(len(v) for v in gt_all.values())
+    glob05_sizes = sorted(len(v) for v in gt_glob05.values())
+    results: Dict[str, Any] = {
+        "truth_summary": {
+            "n_queries_alntm_ge_0.5": len(gt_all),
+            "alntm_ge_0.5_hits_per_query_median": int(statistics.median(gt_sizes)) if gt_sizes else 0,
+            "n_queries_global_0.5": len(gt_glob05),
+            "global_0.5_hits_per_query_median": int(statistics.median(glob05_sizes)) if glob05_sizes else 0,
+            "n_queries_global_0.7": len(gt_glob07),
+        },
+        "modes": {},
+    }
+
+    for mode_name, cascade_c, pred_tsv in modes:
+        preds = load_ranked_predictions(pred_tsv, max_k=5000)
+        plookup = build_pred_lookup(preds)
+        results["modes"][mode_name] = {
+            "cascade_C": cascade_c,
+            "global_homolog_recall_tm05": compute_recall_for_truth_map(gt_glob05, plookup, ks_full),
+            "global_homolog_recall_tm07": compute_recall_for_truth_map(gt_glob07, plookup, ks_full),
+            "strongest_top10_recall": compute_recall_for_truth_map(gt_top10, plookup, ks_full),
+            "strongest_top50_recall": compute_recall_for_truth_map(gt_top50, plookup, ks_full),
+            "cap_norm_hit_prec_alntm05": cap_norm_hit_prec(gt_all, plookup, ks_short),
+            "cap_norm_hit_prec_global05": cap_norm_hit_prec(gt_glob05, plookup, ks_short),
+        }
+    return results
+
+
 def select_balanced_top_pairs(hits_tsv: str, max_pairs: int = 2000) -> List[Tuple[str, str, int]]:
     """
     Round-robin selection across queries (sorted by score desc within each rank tier)
@@ -364,6 +456,13 @@ def main() -> None:
     p_str.add_argument("cascade_c", type=int)
     p_str.add_argument("out_csv")
 
+    p_diag = sub.add_parser("diagnostics")
+    p_diag.add_argument("truth_tsv")
+    p_diag.add_argument("exact_c0_tsv")
+    p_diag.add_argument("cascade_tsv")
+    p_diag.add_argument("cascade_c", type=int)
+    p_diag.add_argument("out_json")
+
     p_sel = sub.add_parser("select-pairs")
     p_sel.add_argument("hits_tsv")
     p_sel.add_argument("out_tsv")
@@ -405,6 +504,18 @@ def main() -> None:
             w.writeheader()
             w.writerows(rows)
         print(f"[stratified] Wrote {len(rows)} rows -> {args.out_csv}")
+    elif args.cmd == "diagnostics":
+        res = compute_recall_diagnostics(
+            args.truth_tsv,
+            [
+                ("exact_C0", 0, args.exact_c0_tsv),
+                (f"cascade_C{args.cascade_c}", args.cascade_c, args.cascade_tsv),
+            ],
+        )
+        os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
+        with open(args.out_json, "w", encoding="utf-8") as f:
+            json.dump(res, f, indent=2)
+        print(f"[diagnostics] Wrote 4-group 66.7M recall diagnostics -> {args.out_json}")
     elif args.cmd == "select-pairs":
         pairs = select_balanced_top_pairs(args.hits_tsv, max_pairs=args.max_pairs)
         os.makedirs(os.path.dirname(os.path.abspath(args.out_tsv)), exist_ok=True)
