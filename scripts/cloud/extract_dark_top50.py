@@ -82,6 +82,13 @@ def main() -> None:
     total_rows = 0
     self_hits_excluded = 0
     non_self_rows = 0
+    tm_bins = {
+        "lt_0.30": 0,
+        "0.30_to_0.50": 0,
+        "0.50_to_0.60": 0,
+        "0.60_to_0.70": 0,
+        "ge_0.70": 0,
+    }
     best_by_pair: Dict[Tuple[str, str], Dict[str, Any]] = {}
 
     with opener(args.alignments_tsv, "rt", encoding="utf-8") as f:
@@ -111,12 +118,25 @@ def main() -> None:
                 qtm = float(p[7])
                 ttm = float(p[8])
                 lddt = float(p[9]) if len(p) >= 10 else None
+                qlen = int(p[10]) if len(p) >= 11 else None
+                tlen = int(p[11]) if len(p) >= 12 else None
             except ValueError:
                 continue
 
             vals = [fident, evalue, bits, alntm, qtm, ttm] + ([lddt] if lddt is not None else [])
             if not all(math.isfinite(v) for v in vals) or alnlen <= 0:
                 continue
+
+            if alntm < 0.30:
+                tm_bins["lt_0.30"] += 1
+            elif alntm < 0.50:
+                tm_bins["0.30_to_0.50"] += 1
+            elif alntm < 0.60:
+                tm_bins["0.50_to_0.60"] += 1
+            elif alntm < 0.70:
+                tm_bins["0.60_to_0.70"] += 1
+            else:
+                tm_bins["ge_0.70"] += 1
 
             if (
                 fident < args.max_fident
@@ -140,6 +160,9 @@ def main() -> None:
                     "bits": bits,
                     "strict_remote_homolog": True,
                 }
+                if qlen is not None and tlen is not None:
+                    rec["qlen"] = qlen
+                    rec["tlen"] = tlen
                 q_meta = meta.get(q_acc)
                 if q_meta:
                     rec["query_organism"] = q_meta["organism"]
@@ -177,6 +200,7 @@ def main() -> None:
         "total_alignments_scanned": total_rows,
         "self_hits_excluded": self_hits_excluded,
         "non_self_alignments": non_self_rows,
+        "alntmscore_bins": tm_bins,
         "strict_remote_homologs_count": len(ranked),
         "unique_dark_queries_with_strict_hit": len({r["query_acc"] for r in ranked}),
         "top_cases_count": len(top_cases),

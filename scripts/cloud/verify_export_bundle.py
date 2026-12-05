@@ -520,20 +520,24 @@ def check_alignment_tsv(rep: GateReport, root: str, rel_path: str, label: str) -
             if not s:
                 continue
             p = s.split("\t")
-            if len(p) not in (9, 10):
+            if len(p) not in (9, 10, 12):
                 bad_cols += 1
                 continue
             ncols_seen.add(len(p))
             try:
                 fident = float(p[2]); alnlen = int(p[3]); ev = float(p[4]); bits = float(p[5])
                 atm = float(p[6]); qtm = float(p[7]); ttm = float(p[8])
-                lddt = float(p[9]) if len(p) == 10 else None
+                lddt = float(p[9]) if len(p) >= 10 else None
+                qlen = int(p[10]) if len(p) == 12 else None
+                tlen = int(p[11]) if len(p) == 12 else None
                 vals = (fident, ev, bits, atm, qtm, ttm) + ((lddt,) if lddt is not None else ())
                 if not all(math.isfinite(x) for x in vals) or alnlen <= 0:
                     bad_tm += 1
                 elif not (0.0 <= atm <= 1.0 and 0.0 <= qtm <= 1.0 and 0.0 <= ttm <= 1.0):
                     bad_tm += 1
                 elif lddt is not None and not (0.0 <= lddt <= 1.0):
+                    bad_tm += 1
+                elif qlen is not None and (qlen <= 0 or tlen <= 0):
                     bad_tm += 1
             except ValueError:
                 bad_tm += 1
@@ -545,6 +549,178 @@ def check_alignment_tsv(rep: GateReport, root: str, rel_path: str, label: str) -
     else:
         col_desc = "/".join(str(c) for c in sorted(ncols_seen))
         rep.ok(f"aln:{label}", f"{n_rows:,} alignments valid ({col_desc} cols, all TM/lDDT in [0.0, 1.0])")
+
+
+def check_deep_bench(rep: GateReport, root: str) -> None:
+    """Backward-compatible Stage 4 deep_bench/ QA gate (runs only if deep_bench/ exists)."""
+    deep_dir = os.path.join(root, "deep_bench")
+    if not os.path.isdir(deep_dir):
+        return
+
+    # 4.1 cgroup_lowmem_214m.json
+    cg_p = os.path.join(deep_dir, "cgroup_lowmem_214m.json")
+    if not os.path.isfile(cg_p):
+        rep.fail("deep:4.1:cgroup_lowmem", "missing deep_bench/cgroup_lowmem_214m.json")
+    else:
+        d = json.load(open(cg_p, "r", encoding="utf-8"))
+        runs = d.get("runs", [])
+        if not runs:
+            rep.fail("deep:4.1:cgroup_lowmem", "0 runs recorded")
+        else:
+            bad = []
+            skipped = []
+            ok_caps = []
+            for r in runs:
+                cap = r.get("memory_cap", "?")
+                st = r.get("status", "")
+                if st == "skipped":
+                    skipped.append(cap)
+                elif st == "ok":
+                    if r.get("oom_killed", False) or not r.get("sha256_exact_match", False):
+                        bad.append(f"{cap}(oom={r.get('oom_killed')},sha_match={r.get('sha256_exact_match')})")
+                    elif float(r.get("wall_s", 0.0)) <= 0.0 or float(r.get("peak_rss_mb", 0.0)) <= 0.0:
+                        bad.append(f"{cap}(invalid timing/rss)")
+                    else:
+                        ok_caps.append(f"{cap}:RSS={r['peak_rss_mb']:.1f}MB")
+                else:
+                    bad.append(f"{cap}(status={st},rc={r.get('exit_code')})")
+            if bad:
+                rep.fail("deep:4.1:cgroup_lowmem", f"failed/mismatched runs: {', '.join(bad)}")
+            elif skipped and not ok_caps:
+                rep.warn("deep:4.1:cgroup_lowmem", f"all cgroup runs skipped ({', '.join(skipped)})")
+            else:
+                rep.ok("deep:4.1:cgroup_lowmem", f"0-OOM & byte-exact SHA-256 parity ({', '.join(ok_caps)})")
+
+    # 4.2a pareto_66m.json
+    par_p = os.path.join(deep_dir, "pareto_66m.json")
+    if not os.path.isfile(par_p):
+        rep.fail("deep:4.2a:pareto_66m", "missing deep_bench/pareto_66m.json")
+    else:
+        d = json.load(open(par_p, "r", encoding="utf-8"))
+        methods = d.get("methods", [])
+        bad_m = []
+        ok_m = 0
+        for m in methods:
+            if m.get("status") == "ok":
+                ok_m += 1
+                for rk in ("recall_at_100", "recall_at_500", "recall_at_1000"):
+                    if rk in m:
+                        v = float(m[rk])
+                        if not (0.0 <= v <= 1.0):
+                            bad_m.append(f"{m.get('method')}.{rk}={v}")
+        if ok_m == 0 or bad_m:
+            rep.fail("deep:4.2a:pareto_66m", f"ok_methods={ok_m}, bad={bad_m[:4]}")
+        else:
+            rep.ok("deep:4.2a:pareto_66m", f"{ok_m}/{len(methods)} Pareto methods valid (all Recall@K in [0, 1])")
+
+    # 4.2b foldseek_splitmem_214m.json
+    sp_p = os.path.join(deep_dir, "foldseek_splitmem_214m.json")
+    if not os.path.isfile(sp_p):
+        rep.fail("deep:4.2b:splitmem_214m", "missing deep_bench/foldseek_splitmem_214m.json")
+    else:
+        d = json.load(open(sp_p, "r", encoding="utf-8"))
+        runs = d.get("runs", [])
+        valid_st = {"completed", "timeout", "oom_killed", "failed"}
+        if not runs or any(r.get("status") not in valid_st or float(r.get("wall_s", -1)) < 0 for r in runs):
+            rep.fail("deep:4.2b:splitmem_214m", "missing or malformed split-memory probe runs")
+        else:
+            desc = ", ".join(f"{r.get('split_memory_limit')}={r.get('status')}({r.get('wall_s')}s)" for r in runs)
+            rep.ok("deep:4.2b:splitmem_214m", desc)
+
+    # 4.3 csls_ablation_66m_214m.json
+    cs_p = os.path.join(deep_dir, "csls_ablation_66m_214m.json")
+    if not os.path.isfile(cs_p):
+        rep.fail("deep:4.3:csls_ablation", "missing deep_bench/csls_ablation_66m_214m.json")
+    else:
+        d = json.load(open(cs_p, "r", encoding="utf-8"))
+        bad_c = []
+        for dbk in ("afdb50", "afdb_full"):
+            hub = d.get(dbk, {}).get("hubness_q1000_top500", {})
+            for mode in ("csls_on", "csls_off"):
+                hm = hub.get(mode, {})
+                if not hm:
+                    bad_c.append(f"missing {dbk}.{mode}")
+                    continue
+                g = float(hm.get("indegree_gini", -1))
+                sh = float(hm.get("top100_hub_share", -1))
+                mf = int(hm.get("max_hub_freq", 0))
+                if not (0.0 <= g <= 1.0 and 0.0 <= sh <= 1.0 and mf >= 1):
+                    bad_c.append(f"{dbk}.{mode}(gini={g},share={sh},max={mf})")
+        rec54 = d.get("afdb50", {}).get("recall_q100", {})
+        for mode in ("csls_on", "csls_off"):
+            rm = rec54.get(mode, {})
+            for k in (100, 500, 1000, 5000):
+                v = float(rm.get(f"recall_at_{k}", -1))
+                if not (0.0 <= v <= 1.0):
+                    bad_c.append(f"afdb50.recall.{mode}@K{k}={v}")
+        if bad_c:
+            rep.fail("deep:4.3:csls_ablation", f"invalid fields: {bad_c[:5]}")
+        else:
+            d500 = d["afdb50"]["recall_q100"]["delta_on_minus_off"].get("delta_recall_at_500", 0.0)
+            rep.ok("deep:4.3:csls_ablation", f"66M & 214M hubness + Recall@K valid (AFDB50 dRecall@500={d500:+.4f})")
+
+    # 4.4 stratified_recall_66m.csv
+    st_p = os.path.join(deep_dir, "stratified_recall_66m.csv")
+    if not os.path.isfile(st_p):
+        rep.fail("deep:4.4:stratified_66m", "missing deep_bench/stratified_recall_66m.csv")
+    else:
+        with open(st_p, "r", encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        modes_seen = {r.get("mode", "") for r in rows}
+        bad_s = []
+        for r in rows:
+            try:
+                r100 = float(r["recall_at_100"]); r500 = float(r["recall_at_500"])
+                r1k = float(r["recall_at_1000"]); r5k = float(r["recall_at_5000"])
+                if not (0.0 <= r100 <= r500 + 1e-9 and r500 <= r1k + 1e-9 and r1k <= r5k + 1e-9 and r5k <= 1.0 + 1e-9):
+                    bad_s.append(f"{r.get('mode')}/{r.get('stratum_name')} non-monotonic")
+            except (KeyError, ValueError) as e:
+                bad_s.append(str(e))
+        if not rows or "exact_C0" not in modes_seen or len(modes_seen) < 2 or bad_s:
+            rep.fail("deep:4.4:stratified_66m", f"rows={len(rows)}, modes={sorted(modes_seen)}, err={bad_s[:3]}")
+        else:
+            rep.ok("deep:4.4:stratified_66m", f"{len(rows)} stratified rows monotonic across K=100..5000 ({sorted(modes_seen)})")
+
+    # 4.5 scope40_cross_scale.json
+    sc_p = os.path.join(deep_dir, "scope40_cross_scale.json")
+    if not os.path.isfile(sc_p):
+        rep.fail("deep:4.5:scope40_scale", "missing deep_bench/scope40_cross_scale.json")
+    else:
+        d = json.load(open(sc_p, "r", encoding="utf-8"))
+        dbs = d.get("databases", {})
+        bad_sc = []
+        for dbk in ("afdb50", "afdb_full"):
+            s = dbs.get(dbk, {})
+            if int(s.get("n_repeats", 0)) < 3 or float(s.get("wall_s_mean", 0)) <= 0 or float(s.get("gproteins_per_s_mean", 0)) <= 0:
+                bad_sc.append(f"{dbk}(rep={s.get('n_repeats')},wall={s.get('wall_s_mean')})")
+        ratio = float(d.get("cross_scale_summary", {}).get("db_size_ratio_full_over_50", 0))
+        if bad_sc or ratio <= 1.0:
+            rep.fail("deep:4.5:scope40_scale", f"invalid cross-scale stats: {bad_sc}, size_ratio={ratio}")
+        else:
+            w_rat = float(d["cross_scale_summary"].get("wall_time_ratio_full_over_50", 0))
+            rep.ok("deep:4.5:scope40_scale", f"3-repeat SCOPe40 q100 valid (size_ratio={ratio:.2f}x, wall_ratio={w_rat:.2f}x)")
+
+    # 4.6 dark_proteome_deep_verified.tsv.gz + dark_top50_cases.json
+    check_alignment_tsv(rep, root, "deep_bench/dark_proteome_deep_verified.tsv.gz", "deep_dark_proteome")
+    t50_p = os.path.join(deep_dir, "dark_top50_cases.json")
+    if not os.path.isfile(t50_p):
+        t50_p = os.path.join(root, "dark_top50_cases.json")
+    if not os.path.isfile(t50_p):
+        rep.fail("deep:4.6:dark_top50", "missing dark_top50_cases.json")
+    else:
+        d = json.load(open(t50_p, "r", encoding="utf-8"))
+        cases = d.get("cases", [])
+        bad_c = []
+        for c in cases:
+            if c.get("query_acc") == c.get("target_acc"):
+                bad_c.append(f"self-hit {c.get('query_acc')}")
+            if not (float(c.get("fident", 1.0)) < 0.20 and float(c.get("alntmscore", 0.0)) >= 0.60
+                    and float(c.get("qtmscore", 0.0)) >= 0.50 and float(c.get("ttmscore", 0.0)) >= 0.50):
+                bad_c.append(f"threshold violation rank {c.get('rank')}")
+        if bad_c:
+            rep.fail("deep:4.6:dark_top50", f"{len(bad_c)} invalid case(s): {bad_c[:3]}")
+        else:
+            rep.ok("deep:4.6:dark_top50", f"{len(cases)} Top-50 strict remote homologs valid (0 self-hits, fident<0.20, TM>=0.60)")
 
 
 def parse_range(spec: str) -> Tuple[int, int]:
@@ -602,6 +778,8 @@ def main() -> None:
         # 7. Foldseek 54M baseline & dark proteome verified alignments
         check_alignment_tsv(rep, root, "foldseek_baseline_54m.tsv.gz", "foldseek_54m")
         check_alignment_tsv(rep, root, "dark_proteome_verified_alignments.tsv.gz", "dark_proteome")
+        # 8. Optional Stage 4 reviewer deep_bench/ checks (backward-compatible)
+        check_deep_bench(rep, root)
     finally:
         if tmp_dir:
             shutil.rmtree(tmp_dir, ignore_errors=True)

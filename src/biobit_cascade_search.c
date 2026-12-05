@@ -402,7 +402,7 @@ static inline const char *idmap_get(const IdmapFile *m, uint64_t idx) {
 static void print_usage(const char *prog) {
     fprintf(stderr,
             "Usage: %s <query.cbin> <db.cbin> <out.tsv> [topk=500] [cascade_C=0] "
-            "[--skip-self] [-t threads=1] [--low-mem] [--idmap db.idmap] [--latency-log lat.tsv]\n",
+            "[--skip-self] [--disable-csls] [-t threads=1] [--low-mem] [--idmap db.idmap] [--latency-log lat.tsv]\n",
             prog);
 }
 
@@ -410,6 +410,7 @@ int main(int argc, char **argv) {
     const char *pos[6];
     int n_pos = 0;
     int skip_self = 0;
+    int disable_csls = 0;
     int n_threads = 1;
     int low_mem = 0;
     const char *idmap_path = NULL;
@@ -418,6 +419,8 @@ int main(int argc, char **argv) {
     for (int a = 1; a < argc; ++a) {
         if (strcmp(argv[a], "--skip-self") == 0) {
             skip_self = 1;
+        } else if (strcmp(argv[a], "--disable-csls") == 0) {
+            disable_csls = 1;
         } else if (strcmp(argv[a], "--low-mem") == 0) {
             low_mem = 1;
         } else if (strcmp(argv[a], "-t") == 0 || strcmp(argv[a], "--threads") == 0) {
@@ -460,6 +463,9 @@ int main(int argc, char **argv) {
 
     CbinFile qf = load_cbin_mmap(q_path, 0);
     CbinFile df = load_cbin_mmap(db_path, 1);
+    if (disable_csls) {
+        df.bias = NULL;
+    }
     if (qf.hdr.dim != df.hdr.dim || qf.hdr.n_bits != 4U || df.hdr.n_bits != 2U) {
         die("require matching dim, q_bits=4, db_bits=2");
     }
