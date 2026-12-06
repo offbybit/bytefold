@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.26)  6 DEC 2026 12:26
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.26)  6 DEC 2026 12:50
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -625,8 +625,8 @@ Package microtype Info: Character `029' is missing
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf/fonts/enc/
 dvips/lm/lm-ec.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-ts1.enc}{/usr/share/
-texmf/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-
-rm.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}] [2] (./tables/suppl
+texmf/fonts/enc/dvips/lm/lm-mathsy.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-
+mathit.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-rm.enc}] [2] (./tables/suppl
 ementary_table_dark_proteome.tex
 Underfull \hbox (badness 1484) in paragraph at lines 15--16
 []|\T1/lmr/m/n/7 (+20) 10/10 vs 9/9 $\OML/lmm/m/it/7 ^^L$\T1/lmr/m/n/7 (+20) -j
@@ -715,11 +715,11 @@ Package rerunfilecheck Info: File `supplementary.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 14817 strings out of 476182
- 234432 string characters out of 5795594
- 1948975 words of memory out of 5000000
+ 14825 strings out of 476182
+ 234526 string characters out of 5795594
+ 1950975 words of memory out of 5000000
  36333 multiletter control sequences out of 15000+600000
- 656434 words of font info for 209 fonts, out of 8000000 for 9000
+ 656775 words of font info for 213 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  75i,13n,79p,1195b,546s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/ty
@@ -740,7 +740,7 @@ sr/share/texmf/fonts/type1/public/lm/lmsy7.pfb></usr/share/texmf/fonts/type1/pu
 blic/lm/lmsy9.pfb></usr/share/texmf/fonts/type1/public/lm/lmtk10.pfb></usr/shar
 e/texmf/fonts/type1/public/lm/lmtt10.pfb></usr/share/texmf/fonts/type1/public/l
 m/lmtt8.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt9.pfb>
-Output written on supplementary.pdf (12 pages, 572675 bytes).
+Output written on supplementary.pdf (12 pages, 574604 bytes).
 PDF statistics:
  237 PDF objects out of 1000 (max. 8388607)
  160 compressed objects within 2 object streams

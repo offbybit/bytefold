@@ -145,43 +145,9 @@ int biobit_mw_search_one_query(
     for (uint64_t j = 0ULL; j < n_db; ++j) {
         int tc = db_wcount[j];
         if ((int64_t)j != skip_self_idx) {
-            int32_t best = INT32_MIN;
-            const uint64_t *qp = q_win_base;
-
-            if (q_bits == 4 && db_bits == 2) {
-                for (int a = 0; a < q_wcount; ++a) {
-                    const uint64_t *tp = t_ptr;
-                    for (int b = 0; b < tc; ++b) {
-                        int32_t sc = biobit_score_4x2_inline(qp, tp, n_words);
-                        if (b_ptr) sc -= b_ptr[b];
-                        if (sc > best) best = sc;
-                        tp += db_stride;
-                    }
-                    qp += q_stride;
-                }
-            } else if (q_bits == 2 && db_bits == 2) {
-                for (int a = 0; a < q_wcount; ++a) {
-                    const uint64_t *tp = t_ptr;
-                    for (int b = 0; b < tc; ++b) {
-                        int32_t sc = biobit_score_2x2_inline(qp, tp, n_words);
-                        if (b_ptr) sc -= b_ptr[b];
-                        if (sc > best) best = sc;
-                        tp += db_stride;
-                    }
-                    qp += q_stride;
-                }
-            } else {
-                for (int a = 0; a < q_wcount; ++a) {
-                    const uint64_t *tp = t_ptr;
-                    for (int b = 0; b < tc; ++b) {
-                        int32_t sc = biobit_score_bitserial_inline(qp, q_bits, tp, db_bits, n_words);
-                        if (b_ptr) sc -= b_ptr[b];
-                        if (sc > best) best = sc;
-                        tp += db_stride;
-                    }
-                    qp += q_stride;
-                }
-            }
+            int32_t best = biobit_mw_pair_score_inline(
+                q_win_base, q_wcount, q_bits, q_stride,
+                t_ptr, tc, db_bits, db_stride, b_ptr, n_words);
 
             HeapItem cand;
             cand.idx = j; cand.score = best; cand.pad_ = 0;

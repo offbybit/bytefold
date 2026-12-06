@@ -1,4 +1,4 @@
-\begin{thebibliography}{29}
+\begin{thebibliography}{33}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -143,7 +143,7 @@ Jianyang Gao and Cheng Long.
 \newblock {RaBitQ}: quantizing high-dimensional vectors with a theoretical
   error bound for approximate nearest neighbor search.
 \newblock \emph{Proceedings of the ACM on Management of Data}, 2\penalty0
-  (3):\penalty0 1--27, 2024.
+  (3):\penalty0 167:1--167:27, 2024.
 \newblock \doi{10.1145/3654970}.
 
 \bibitem[Radovanovi{\'c} et~al.(2010)Radovanovi{\'c}, Nanopoulos, and
@@ -184,6 +184,38 @@ Steven Henikoff and Jorja~G. Henikoff.
 \newblock \emph{Proceedings of the National Academy of Sciences}, 89\penalty0
   (22):\penalty0 10915--10919, 1992.
 \newblock \doi{10.1073/pnas.89.22.10915}.
+
+\bibitem[Johnson et~al.(2021)Johnson, Douze, and J{\'e}gou]{johnson2021faiss}
+Jeff Johnson, Matthijs Douze, and Herv{\'e} J{\'e}gou.
+\newblock Billion-scale similarity search with {GPUs}.
+\newblock \emph{IEEE Transactions on Big Data}, 7\penalty0 (3):\penalty0
+  535--547, 2021.
+\newblock \doi{10.1109/TBDATA.2019.2921572}.
+
+\bibitem[Malkov and Yashunin(2020)]{malkov2020hnsw}
+Yu~A. Malkov and D.~A. Yashunin.
+\newblock Efficient and robust approximate nearest neighbor search using
+  hierarchical navigable small world graphs.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine
+  Intelligence}, 42\penalty0 (4):\penalty0 824--836, 2020.
+\newblock \doi{10.1109/TPAMI.2018.2889473}.
+
+\bibitem[Thakur et~al.(2021)Thakur, Reimers, R{\"u}ckl{\'e}, Srivastava, and
+  Gurevych]{thakur2021beir}
+Nandan Thakur, Nils Reimers, Andreas R{\"u}ckl{\'e}, Abhishek Srivastava, and
+  Iryna Gurevych.
+\newblock {BEIR}: a heterogeneous benchmark for zero-shot evaluation of
+  information retrieval models.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS
+  Datasets and Benchmarks)}, 2021.
+
+\bibitem[Wu et~al.(2018)Wu, Ramsundar, Feinberg, Gomes, Geniesse, Pappu,
+  Leswing, and Pande]{wu2018moleculenet}
+Zhenqin Wu, Bharath Ramsundar, Evan~N. Feinberg, Joseph Gomes, Caleb Geniesse,
+  Aneesh~S. Pappu, Karl Leswing, and Vijay Pande.
+\newblock {MoleculeNet}: a benchmark for molecular machine learning.
+\newblock \emph{Chemical Science}, 9\penalty0 (2):\penalty0 513--530, 2018.
+\newblock \doi{10.1039/C7SC02664A}.
 
 \bibitem[{The UniProt Consortium}(2025)]{uniprot2025}
 {The UniProt Consortium}.

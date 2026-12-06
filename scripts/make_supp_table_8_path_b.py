@@ -25,7 +25,7 @@ OUT_TEX = REL / "paper/tables/supplementary_table_8_path_b_ncs.tex"
 
 
 def pct(x: float, nd: int = 2) -> str:
-    return f"{x * 100.0:.{nd}f}\\%"
+    return f"{(x * 100.0) + 1e-12:.{nd}f}\\%"
 
 
 def esc(s: str) -> str:
@@ -58,7 +58,7 @@ def main():
     lines.append(
         r"\caption{\textbf{Head-to-head ANN and vector-quantization baselines on identical 512-d rotated unit-sphere vectors (AMD Ryzen~7 PRO~5850U, 16 threads, FAISS~1.9.0).} "
         r"Top: real SCOPe40 512-d vectors ($N=11{,}211$, 8,636 remote superfamily queries) comparing exact \texttt{float32}, scalar/product/IVF quantization, 1-bit binary/RaBitQ (Gao \& Long, SIGMOD~2024), HNSW, and compiled \ByteFold{} C99 ($4\times 2$ without and with 4-B Anchor-CSLS). "
-        r"Bottom: 1,000,000-vector 512-d clustered unit-sphere scaling benchmark measuring Recall@100/@500 against exact \texttt{float32} cosine, build time, single-query ($q=1$) and 100-query ($q=100$) latency, target-distribution training requirement, and projected 241.1M index memory footprint.}"
+        r"Bottom: synthetic 1,000,000-vector 512-d clustered unit-sphere scaling benchmark (1,000 isotropic Gaussian clusters; real 1M AFDB quantization is reported in Supplementary Table~6) measuring Recall@100/@500 against exact \texttt{float32} cosine, build time, single-query ($q=1$) and 100-query ($q=100$) latency, target-distribution training requirement, and projected 241.1M index memory footprint.}"
     )
     lines.append(r"\label{tab:supp_ann}")
     lines.append(r"\scriptsize")
@@ -84,7 +84,7 @@ def main():
         )
     lines.append(r"\bottomrule")
     lines.append(
-        r"\multicolumn{9}{@{}l@{}}{\scriptsize $^*$128~B split two-bit vector + 4~B offline Anchor-CSLS bias (164~B total \texttt{.cbin}~v2 record including 32~B ID slot).}"
+        r"\multicolumn{9}{@{}p{0.96\textwidth}@{}}{{\scriptsize $^*$128~B vector + 4~B offline Anchor-CSLS bias (164~B \texttt{.cbin}~v2). SCOPe40 SF R@500 matches Table~6 within 0.03--0.04~pp (Table~8 uses \texttt{--skip-self} returning 500 non-self hits vs.\ 499 in Table~6 without \texttt{--skip-self}) and differs by 0.23~pp from Table~9 (76.56\%, Phase-4 Colab Anchor-CSLS with anchor self-masking). Anchor-CSLS is quantizer-agnostic and could similarly be paired with FAISS indexes.}}"
     )
     lines.append(r"\end{tabular}")
 
@@ -109,7 +109,7 @@ def main():
         )
     lines.append(r"\bottomrule")
     lines.append(
-        r"\multicolumn{10}{@{}p{0.96\textwidth}@{}}{{\scriptsize \texttt{IVFPQFastScan} achieves low in-RAM latency via trained inverted lists (65.0~s target k-means/PQ training), whereas \ByteFold{} prioritizes zero-retraining, deterministic, sequential disk-streamable 8~GiB full-archive scanning; both techniques are architecturally orthogonal.}}"
+        r"\multicolumn{10}{@{}p{0.96\textwidth}@{}}{{\scriptsize \texttt{IVFPQFastScan} achieves low in-RAM latency (6.76~ms at $np=16$, 21.64~ms at $np=64$) via trained inverted lists (65.0~s target k-means/PQ training), whereas \ByteFold{} prioritizes zero-retraining, deterministic, sequential disk-streamable 8~GiB full-archive scanning; both are architecturally orthogonal. RaBitQ is evaluated as an exact 1-bit (68~B/vec) NumPy BLAS reference (non-SIMD latency; multi-bit SIMD RaBitQ at 128~B is an orthogonal comparison).}}"
     )
     lines.append(r"\end{tabular}")
     lines.append(r"\end{table*}")
@@ -195,6 +195,9 @@ def main():
     for lbl, fp, rss, fm, sf, s1fp, fl, note in e2e_rows:
         lines.append(f"{lbl} & {fp} & {rss} & {pct(fm)} & {pct(sf)} & \\textbf{{{pct(s1fp)}}} & {pct(fl)} & {note} \\\\")
     lines.append(r"\bottomrule")
+    lines.append(
+        r"\multicolumn{8}{@{}p{0.96\textwidth}@{}}{{\scriptsize Note: Phase-4 Colab SCOPe40 Anchor-CSLS (\texttt{phase4\_audits.csv}, 76.56\% SF R@500) explicitly masked self-similarity for the 1,024 anchor domains during bias computation, whereas production \texttt{.cbin}~v2 encoding (Tables~6 and~8, 76.30\%/76.33\%) scores all targets uniformly without self-masking (zero effect on external AFDB archives).}}"
+    )
     lines.append(r"\end{tabular}")
 
     lines.append(r"\vspace{7pt}")
@@ -205,9 +208,17 @@ def main():
         r"\textbf{Wall (s)} & \textbf{RSS (MB)} & \textbf{SF R@100} & \textbf{SF R@500} & \textbf{SF Sens@1stFP} & \textbf{Fold R@500} \\"
     )
     lines.append(r"\midrule")
+    rename_mw = {
+        "foldseek_prefilter_mode1": "Foldseek prefilter mode1",
+        "biobit_global_128B_4x2": "ByteFold global (128 B)",
+        "biobit_mw_W128_max4": "ByteFold mw\\_W128\\_max4",
+        "biobit_mw_W128_max6": "ByteFold mw\\_W128\\_max6",
+        "biobit_mw_W160_max6": "ByteFold mw\\_W160\\_max6",
+    }
     for r in mw_pdb:
         is_best = "W160_max6" in r["method"]
-        m = f"\\textbf{{{esc(r['method'])}}}" if is_best else esc(r["method"])
+        disp = rename_mw.get(r["method"], esc(r["method"]))
+        m = f"\\textbf{{{disp}}}" if is_best else disp
         lines.append(
             f"{m} & {esc(r['avg_wins'])} & {esc(r['avg_db_bytes'])} & {float(r['wall_median_s']):.2f} & "
             f"{float(r['rss_mb']):.2f} & {pct(float(r['sf_r100']))} & {pct(float(r['sf_r500']))} & "
@@ -244,10 +255,9 @@ def main():
         for r in xdom[ds_key]["methods"]:
             is_bf = r["method"].startswith("ByteFold")
             m = f"\\textbf{{{esc(r['method'])}}}" if is_bf else esc(r["method"])
-            r100 = f"\\textbf{{{pct(r['Recall@100'])}}}" if is_bf else pct(r["Recall@100"])
             lines.append(
                 f"{ds_lbl} & {m} & {r['bytes_per_vec']} & {pct(r['nDCG@10'])} & {pct(r['MRR@10'])} & "
-                f"{r100} & {r['hub_gini_100']:.4f} & {r['max_hub_100']} & {r['unique_targets_100']:,} \\\\"
+                f"{pct(r['Recall@100'])} & {r['hub_gini_100']:.4f} & {r['max_hub_100']} & {r['unique_targets_100']:,} \\\\"
             )
         if ds_key == "nfcorpus":
             lines.append(r"\midrule")
@@ -265,9 +275,8 @@ def main():
     for r in xdom["moleculenet_hiv"]["methods"]:
         is_bf = r["method"].startswith("ByteFold")
         m = f"\\textbf{{{esc(r['method'])}}}" if is_bf else esc(r["method"])
-        h10 = f"\\textbf{{{pct(r['Hit@10'])}}}" if is_bf else pct(r["Hit@10"])
         lines.append(
-            f"{m} & {r['bytes_per_vec']} & {h10} & {pct(r['Precision@10'])} & {r['EF@1pct']:.2f}$\\times$ & "
+            f"{m} & {r['bytes_per_vec']} & {pct(r['Hit@10'])} & {pct(r['Precision@10'])} & {r['EF@1pct']:.2f}$\\times$ & "
             f"{r['hub_gini_100']:.4f} & {r['max_hub_100']} & {r['unique_targets_100']:,} \\\\"
         )
     lines.append(r"\bottomrule")

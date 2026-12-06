@@ -14,7 +14,7 @@ AFDB50 (66.7M) & Foldseek default (\texttt{-s 9.5}, search) & Warm & 100 & 1051.
 AFDB50 (66.7M) & Foldseek fast (\texttt{-s 7.5}) & Warm & 100 & 832.15 & 194.0 & 0.219 & 0.542 & OK (R@1000 = 0.818) \\
 AFDB50 (66.7M) & Foldseek 3Di-only (\texttt{--alignment-type 0}) & Warm & 100 & 313.37 & 231.5 & 0.255 & 0.606 & OK (R@1000 = 0.903) \\
 AFDB50 (66.7M) & AA-only sequence (\texttt{prefilter -s 7.5}) & Warm & 100 & 143.11 & 204.5 & 0.096 & 0.169 & OK (R@1000 = 0.196) \\
-AFDB50 (66.7M) & ByteFold Stage-1 ($C=40\text{k}$, Stage-1 run) & Warm & 100 & 4.72 & 18.0 & 0.044 & 0.097 & 230.2$\times$ vs FS total; E2E 18.03 s (60.2$\times$) \\
+AFDB50 (66.7M) & ByteFold Stage-1 ($C=40\text{k}$, Stage-1 run) & Warm & 100 & 4.72 & 18.0 & 0.044 & 0.097 & 222.7$\times$ S1; warm S1+S2 18.03 s (58.3$\times$ vs FS search; 139.5 GiB S2) \\
 AFDB50 (66.7M) & ByteFold Stage-1 ($C=40\text{k}$, cold Pareto) & Cold & 100 & 58.15 & 18.2 & 0.044 & 0.097 & Cold page-cache read ($189.8\text{ MiB/s}$) \\
 AFDB50 (66.7M) & ByteFold Stage-1 ($C=0$ exact linear) & Warm & 100 & 6.27 & 10.2 & 0.048 & 0.102 & Global TM$\ge 0.7$ R@500 = 0.513 \\
 \midrule
@@ -22,8 +22,8 @@ AFDB (241.1M) & Foldseek default (no split cap) & Cold/Warm & 10 & $>1{,}800$ & 
 AFDB (241.1M) & Foldseek \texttt{--split-memory-limit 128G} & Cold/Warm & 10 & $>1{,}800$ & Cap 128.0$^\dagger$ & --- & --- & \textbf{TIMEOUT} (exit 124 @ 1,800 s) \\
 AFDB (241.1M) & Foldseek \texttt{--split-memory-limit 64G} & Cold/Warm & 10 & $>1{,}800$ & Cap 64.0$^\dagger$ & --- & --- & \textbf{TIMEOUT} (exit 124 @ 1,800 s) \\
 AFDB (241.1M) & ByteFold default ($C=40\text{k}$ reference) & Warm & 20 & 6.79 & 38.86 & --- & --- & OK; SHA-256 ref \texttt{c1f41a3d...} \\
-AFDB (241.1M) & ByteFold \texttt{--low-mem} (\texttt{MemoryMax=16G}) & Cold & 20 & 209.67 & 15.79 & --- & --- & \textbf{0-OOM}, SHA-256 exact (58,562 maj.) \\
-AFDB (241.1M) & ByteFold \texttt{--low-mem} (\texttt{MemoryMax=8G}) & Cold & 20 & 299.49 & \textbf{7.94} & --- & --- & \textbf{0-OOM}, SHA-256 exact (82,411 maj.) \\
+AFDB (241.1M) & ByteFold \texttt{--low-mem} (\texttt{MemoryMax=16G}) & Cold & 20 & 209.67 & 15.79 & --- & --- & \texttt{rc=0} (S1), SHA-256 exact (58,562 maj.) \\
+AFDB (241.1M) & ByteFold \texttt{--low-mem} (\texttt{MemoryMax=8G}) & Cold & 20 & 299.49 & \textbf{7.94} & --- & --- & \texttt{rc=0} (S1), SHA-256 exact (82,411 maj.) \\
 \bottomrule
 \multicolumn{9}{@{}l@{}}{\scriptsize $^*$Peak RSS observed at the 1,800 s timeout cutoff during Foldseek prefilter initialization on the 495 GiB host.} \\
 \multicolumn{9}{@{}l@{}}{\scriptsize $^\dagger$Memory cap enforced via \texttt{--split-memory-limit}; killed at 1,800 s before \texttt{/usr/bin/time} emitted \texttt{ru\_maxrss}.} \\

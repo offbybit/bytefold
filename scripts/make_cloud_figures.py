@@ -498,7 +498,7 @@ def make_figure3(unpacked: Path, supp5: Path, out_dir: Path) -> None:
 
 
 def main() -> None:
-    rel = Path("/home/liujie/workspace/biobit/exp01_3di/release")
+    rel = Path(__file__).resolve().parent.parent
     unpacked = rel / "results/cloud_bundle_v1.3/unpacked"
     supp5 = rel / "results/cloud_bundle_v1.3.2_supp/results_v1.3.2_supp"
     out_dir = rel / "paper/figures"

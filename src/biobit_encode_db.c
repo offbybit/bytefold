@@ -106,24 +106,7 @@ static void norm_psd_block(float *blk, int len, float wt) {
     for (int i = 0; i < len; ++i) blk[i] *= inv;
 }
 
-static inline int32_t score_4x2_split(
-    const uint64_t *q0, const uint64_t *q1, const uint64_t *q2, const uint64_t *q3,
-    const uint64_t *tl, const uint64_t *tm, int n_words) {
-    int32_t h0 = 0, h1 = 0, h2 = 0, h3 = 0, h4 = 0;
-    for (int w = 0; w < n_words; ++w) {
-        uint64_t ta = tl[w], tb = tm[w];
-        uint64_t a0 = q0[w], a1 = q1[w], a2 = q2[w], a3 = q3[w];
-        h0 += __builtin_popcountll(a0 ^ ta);
-        h1 += __builtin_popcountll(a0 ^ tb) + __builtin_popcountll(a1 ^ ta);
-        h2 += __builtin_popcountll(a1 ^ tb) + __builtin_popcountll(a2 ^ ta);
-        h3 += __builtin_popcountll(a2 ^ tb) + __builtin_popcountll(a3 ^ ta);
-        h4 += __builtin_popcountll(a3 ^ tb);
-    }
-    int32_t dim = n_words << 6;
-    int32_t c_dim = (dim << 5) + (dim << 3) + (dim << 2) + dim;
-    int32_t whd = h0 + (h1 << 1) + (h2 << 2) + (h3 << 3) + (h4 << 4);
-    return c_dim - (whd << 1);
-}
+/* Uses single-source-of-truth biobit_score_4x2_split_inline() from biobit_core.h */
 
 /* Re-entrant streaming FASTA reader (no static buffers, dynamic line length) */
 typedef struct {
@@ -829,7 +812,7 @@ int main(int argc, char **argv) {
                     for (int k = 0; k < 10; ++k) top10[k] = -1000000000;
                     for (uint64_t a = 0ULL; a < n_anc; ++a) {
                         size_t aw = (size_t)a * (size_t)n_words;
-                        int32_t s42 = score_4x2_split(
+                        int32_t s42 = biobit_score_4x2_split_inline(
                             anc_p[0] + aw, anc_p[1] + aw, anc_p[2] + aw, anc_p[3] + aw,
                             tl, tm, n_words);
                         if (s42 > top10[0]) {

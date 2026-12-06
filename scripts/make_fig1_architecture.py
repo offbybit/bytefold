@@ -54,7 +54,7 @@ OI_MUTED = "#94A3B8"
 OI_BG = "#F8FAFC"
 OI_BORDER = "#CBD5E1"
 
-OUT_DIR = Path("/home/liujie/workspace/biobit/exp01_3di/release/paper/figures")
+OUT_DIR = Path(__file__).resolve().parent.parent / "paper" / "figures"
 
 
 def add_box(ax, x, y, w, h, fc, ec, lw=0.9, rad=0.018, ls="-", zorder=2):
@@ -215,7 +215,7 @@ def draw_panel_b(ax):
 
     # Right metric pill for Stage 0
     add_box(ax, 3.68, 3.16, 2.34, 0.60, "white", OI_BORDER, lw=0.65, rad=0.06)
-    ax.text(4.85, 3.55, "26.8× scaling (32 cores / 64 vCPUs)", ha="center", va="center",
+    ax.text(4.85, 3.55, "11.6× fixed-q / 26.8× batch (64 vCPUs)", ha="center", va="center",
             fontsize=5.45, fontweight="bold", color=OI_BLUE)
     ax.text(4.85, 3.33, "3.05 G-prot/s (1,000q warm · 99.3% ret.)", ha="center", va="center",
             fontsize=4.95, color=OI_SLATE)
@@ -268,7 +268,7 @@ def draw_panel_b(ax):
     ax.text(0.36, 0.52, "4. Stage-2: Foldseek Local & TM-Score Verification (Top-K Shortlist Only)",
             ha="left", va="top", fontsize=6.15, fontweight="bold", color="#92400E")
     ax.text(0.36, 0.30,
-            "58.3× warm S1+S2 (18.0 vs 1,051 s) · 12.9× less Stage-1 RAM (18.0 vs 231.5 GiB) · 93.5% Hit@500 (global TM ≥ 0.50)",
+            "58.3× warm S1+S2 (18.0 vs 1,051 s) · 12.9× less Stage-1 RAM (18.0 vs 231.5 GiB) · 91.9% Hit@500 (C=40k; 93.5% C=0)",
             ha="left", va="top", fontsize=4.95, color=OI_DARK)
 
 

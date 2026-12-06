@@ -90,8 +90,9 @@ def main() -> None:
     for r in fs_iso66:
         ev = r["eval"]
         s = r["sensitivity"]
+        cold_lbl = "cold, " if abs(s - 4.0) < 0.05 else "warm, "
         lines.append(
-            f"AFDB50 (100) & Foldseek \\texttt{{-s {s:.1f}}} (matched Hit@500) & {r['wall_s']:.2f} & "
+            f"AFDB50 (100) & Foldseek \\texttt{{-s {s:.1f}}} ({cold_lbl}matched Hit@500) & {r['wall_s']:.2f} & "
             f"{r['wall_s']/bf_e2e_66:.1f}$\\times$ & {r['peak_rss_gib']:.2f} & "
             f"{pct(ev['local_alntm_ge_050']['recall_at_500'])} & {pct(ev['global_tm_ge_050']['recall_at_500'])} & "
             f"{pct(ev['global_tm_ge_070']['recall_at_500'])} & {pct(ev['global_tm_ge_050']['hit_at_500'])} & OK \\\\"
@@ -300,9 +301,9 @@ def main() -> None:
             f"{ds} --- {cfg} & {r['threads']} & {r['wall_s']:.2f} & {r['ms_per_query']:.1f} & "
             f"{r['gproteins_per_s']:.3f} & {r['peak_rss_gib']:.2f} \\\\"
         )
-    # Add laptop Ryzen 7 PRO 5850U summary row
+    # Add laptop Ryzen 7 PRO 5850U summary row (355.45 ms -> 0.355 s)
     lines.append(
-        r"SCOPe40 ($N=11{,}211$) --- AMD Ryzen 7 PRO 5850U ($q=1$ / $q=1{,}000$, E2E) & 1 / 16 & 0.053 / 0.356 & "
+        r"SCOPe40 ($N=11{,}211$) --- AMD Ryzen 7 PRO 5850U ($q=1$ / $q=1{,}000$, E2E) & 1 / 16 & 0.053 / 0.355 & "
         r"1.70 / 0.15 (search) & --- & $<0.1$ \\"
     )
     lines.append(r"\bottomrule")

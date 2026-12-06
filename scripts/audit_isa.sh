@@ -29,9 +29,9 @@ if ! command -v objdump >/dev/null 2>&1; then
 fi
 
 # Forbidden mnemonics in integer bitwise / popcnt hot loops:
-# - Integer multiply: mul, imul, mulx, pmul*, vpmul*
+# - Integer/SIMD multiply & dot-product: mul, imul, mulx, fimul*, pmul*, vpmul*, pmadd*, vpmadd*, vpdp*, dpps, dppd, vdpps, vdppd
 # - Floating-point multiply / FMA: fmul*, mulss, mulsd, mulps, mulpd, vmul*, vfmadd*, vfmsub*, vfnmadd*, vfnmsub*
-FORBIDDEN_MNEM_REGEX='^(i?mul[bwlq]?|mulx|fmul[psl]?|mul[sp][sd]|v?p?mul[a-z0-9]*|v?fn?m(add|sub)[a-z0-9]*)$'
+FORBIDDEN_MNEM_REGEX='^(i?mul[bwlq]?|mulx|f?imul[psl]?|fmul[psl]?|mul[sp][sd]|v?p?mul[a-z0-9]*|v?pmadd[a-z0-9]*|vpdp[a-z0-9]*|v?dp[ps][sd]|v?fn?m(add|sub)[a-z0-9]*)$'
 
 check_disasm_stream() {
     awk -F'\t' -v pat="$FORBIDDEN_MNEM_REGEX" '
@@ -48,13 +48,20 @@ check_disasm_stream() {
 }
 
 if [[ "$1" == "--self-test" ]]; then
-    SAMPLE=$'    2569:\t48 0f af ce          \timul   %rsi,%rcx\n    256d:\tf3 48 0f b8 c0       \tpopcnt %rax,%rax'
+    SAMPLE=$'    2569:\t48 0f af ce          \timul   %rsi,%rcx\n    256c:\tc5 f9 f5 c1          \tvpmaddwd %xmm1,%xmm0,%xmm0\n    256d:\tf3 48 0f b8 c0       \tpopcnt %rax,%rax'
     HIT="$(printf '%s\n' "$SAMPLE" | check_disasm_stream || true)"
-    if [[ -z "$HIT" ]]; then
-        echo "[SELF-TEST FAIL] audit_isa.sh failed to detect synthetic imul!" >&2
+    HIT_N="$(printf '%s\n' "$HIT" | grep -c . || true)"
+    if [[ "$HIT_N" -ne 2 ]]; then
+        echo "[SELF-TEST FAIL] audit_isa.sh expected 2 forbidden hits (imul + vpmaddwd), got $HIT_N" >&2
         exit 1
     fi
-    echo "[SELF-TEST PASS] audit_isa.sh detected synthetic imul: $HIT"
+    CLEAN_SAMPLE=$'    256d:\tf3 48 0f b8 c0       \tpopcnt %rax,%rax\n    2572:\t48 31 c8             \txor    %rcx,%rax'
+    CLEAN_HIT="$(printf '%s\n' "$CLEAN_SAMPLE" | check_disasm_stream || true)"
+    if [[ -n "$CLEAN_HIT" ]]; then
+        echo "[SELF-TEST FAIL] audit_isa.sh false-flagged clean popcnt/xor: $CLEAN_HIT" >&2
+        exit 1
+    fi
+    echo "[SELF-TEST PASS] audit_isa.sh detected synthetic imul + vpmaddwd and passed clean popcnt/xor"
     exit 0
 fi
 
@@ -88,6 +95,11 @@ echo "Binary : $BIN_PATH"
 echo "Scope  : $SCOPE_DESC"
 echo "Total instructions : $TOTAL_INST"
 echo "POPCNT instructions: $POPCNT_COUNT"
+
+if [[ "$TOTAL_INST" -le 0 ]]; then
+    echo "[AUDIT FAIL] Disassembly yielded 0 instructions for $SCOPE_DESC in $BIN_PATH" >&2
+    exit 1
+fi
 
 if [[ -n "$VIOLATIONS" ]]; then
     VIOL_COUNT="$(printf '%s\n' "$VIOLATIONS" | grep -c .)"

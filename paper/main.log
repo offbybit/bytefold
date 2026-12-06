@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.26)  6 DEC 2026 12:24
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.26)  6 DEC 2026 12:50
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -662,10 +662,10 @@ on -Wsign-conversion
  []
 
 
-Underfull \hbox (badness 1478) in paragraph at lines 172--173
-\T1/lmr/m/n/10.95 (+20) or-a-cle test (\T1/lmtt/m/n/10.95 tests/test_binary_e2e
-_oracle.py\T1/lmr/m/n/10.95 (+20) ) com-par-ing \T1/lmtt/m/n/10.95 bin/bytefold
-_cascade_search
+Underfull \hbox (badness 1466) in paragraph at lines 172--173
+\T1/lmr/m/n/10.95 (+20) test (\T1/lmtt/m/n/10.95 tests/test_binary_e2e_oracle.p
+y\T1/lmr/m/n/10.95 (+20) ) ver-i-fy-ing \T1/lmtt/m/n/10.95 bin/bytefold_cascade
+_search \T1/lmr/m/n/10.95 (+20) out-puts
  []
 
 
@@ -674,8 +674,57 @@ Underfull \hbox (badness 1990) in paragraph at lines 175--176
 s/run_path_b_ann_baselines.py\T1/lmr/m/n/10.95 (+20) , AMD Ryzen 7
  []
 
-[9] (./main.bbl [10] [11] [12]) [13]
-<figures/fig1_architecture.pdf, id=208, 671.74963pt x 437.72493pt>
+
+Underfull \hbox (badness 1009) in paragraph at lines 175--176
+\T1/lmtt/m/n/10.95 IndexFlatIP\T1/lmr/m/n/10.95 (+20) , \T1/lmtt/m/n/10.95 SQ8\
+T1/lmr/m/n/10.95 (+20) , \T1/lmtt/m/n/10.95 SQ4\T1/lmr/m/n/10.95 (+20) , \T1/lm
+tt/m/n/10.95 PQ128x8\T1/lmr/m/n/10.95 (+20) , \T1/lmtt/m/n/10.95 PQ256x4 FastSc
+an\T1/lmr/m/n/10.95 (+20) , \T1/lmtt/m/n/10.95 IVFPQFastScan\T1/lmr/m/n/10.95 (
++20) , \T1/lmtt/m/n/10.95 IVFPQ\T1/lmr/m/n/10.95 (+20) , \T1/lmtt/m/n/10.95 Bin
+aryFlat\T1/lmr/m/n/10.95 (+20) ,
+ []
+
+[9]
+Underfull \hbox (badness 1609) in paragraph at lines 190--191
+\T1/lmr/m/n/10.95 (+20) The Oc-to-ber 2025 Al-phaFold Pro-tein Struc-ture Datab
+ase re-leases (AFDB50, 66,725,340
+ []
+
+
+Underfull \hbox (badness 2088) in paragraph at lines 190--191
+\T1/lmr/m/n/10.95 (+20) en-tries; full AFDB, 241,070,489 en-tries) are pub-licl
+y avail-able via the Fold-seek repos-
+ []
+
+
+Underfull \hbox (badness 3623) in paragraph at lines 190--191
+\T1/lmr/m/n/10.95 (+20) i-tory and Al-phaFold DB ([][]$\T1/lmtt/m/n/10.95 https
+ : / / alphafold . ebi . ac . uk$[][]\T1/lmr/m/n/10.95 (+20) ). Pub-lic third-p
+arty bench-
+ []
+
+
+Underfull \hbox (badness 1057) in paragraph at lines 190--191
+\T1/lmr/m/n/10.95 (+20) mark datasets and mod-els used for cross-domain and mul
+ti-domain eval-u-a-tion are avail-
+ []
+
+
+Underfull \hbox (badness 3623) in paragraph at lines 190--191
+\T1/lmr/m/n/10.95 (+20) able from SCOPe ([][]$\T1/lmtt/m/n/10.95 https : / / sc
+op . berkeley . edu$[][]\T1/lmr/m/n/10.95 (+20) ), RCSB PDB ([][]$\T1/lmtt/m/n/
+10.95 https : / / www . rcsb . org$[][]\T1/lmr/m/n/10.95 (+20) ),
+ []
+
+
+Underfull \hbox (badness 1107) in paragraph at lines 190--191
+\T1/lmr/m/n/10.95 (+20) Hug-ging Face (\T1/lmtt/m/n/10.95 BAAI/bge-small-en-v1.
+5\T1/lmr/m/n/10.95 (+20) , \T1/lmtt/m/n/10.95 facebook/esm2_t33_650M_UR50D\T1/l
+mr/m/n/10.95 (+20) ). Cu-rated Swiss-
+ []
+
+[10] (./main.bbl [11] [12]) [13]
+<figures/fig1_architecture.pdf, id=224, 671.74963pt x 437.72493pt>
 File: figures/fig1_architecture.pdf Graphic file (type pdf)
 <use figures/fig1_architecture.pdf>
 Package pdftex.def Info: figures/fig1_architecture.pdf  used on input line 219.
@@ -688,7 +737,7 @@ LaTeX Font Warning: Font shape `T1/lmr/bx/sc' undefined
 
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <10> not available
 (Font)              Font shape `T1/lmtt/b/n' tried instead on input line 220.
-<figures/fig2_scale_memory_wall.pdf, id=209, 552.68544pt x 225.40735pt>
+<figures/fig2_scale_memory_wall.pdf, id=225, 552.68544pt x 225.40735pt>
 File: figures/fig2_scale_memory_wall.pdf Graphic file (type pdf)
 <use figures/fig2_scale_memory_wall.pdf>
 Package pdftex.def Info: figures/fig2_scale_memory_wall.pdf  used on input line
@@ -697,13 +746,13 @@ Package pdftex.def Info: figures/fig2_scale_memory_wall.pdf  used on input line
 Package microtype Info: Character `029' is missing
 (microtype)             in font `T1/lmr/m/sc/10'.
 (microtype)             Ignoring protrusion settings for this character.
-<figures/fig3_sensitivity_hubness.pdf, id=210, 511.8188pt x 261.29793pt>
+<figures/fig3_sensitivity_hubness.pdf, id=226, 511.8188pt x 261.29793pt>
 File: figures/fig3_sensitivity_hubness.pdf Graphic file (type pdf)
 <use figures/fig3_sensitivity_hubness.pdf>
 Package pdftex.def Info: figures/fig3_sensitivity_hubness.pdf  used on input li
 ne 233.
 (pdftex.def)             Requested size: 472.31595pt x 241.13063pt.
-<figures/fig4_dark_proteome.pdf, id=211, 677.54117pt x 456.16547pt>
+<figures/fig4_dark_proteome.pdf, id=227, 677.54117pt x 456.16547pt>
 File: figures/fig4_dark_proteome.pdf Graphic file (type pdf)
 <use figures/fig4_dark_proteome.pdf>
 Package pdftex.def Info: figures/fig4_dark_proteome.pdf  used on input line 240
@@ -726,13 +775,13 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 15507 strings out of 476182
- 244927 string characters out of 5795594
- 1938975 words of memory out of 5000000
- 36868 multiletter control sequences out of 15000+600000
- 663321 words of font info for 268 fonts, out of 8000000 for 9000
+ 15537 strings out of 476182
+ 245439 string characters out of 5795594
+ 1939975 words of memory out of 5000000
+ 36880 multiletter control sequences out of 15000+600000
+ 664014 words of font info for 275 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 75i,10n,79p,2850b,625s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,10n,79p,2850b,617s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/ty
 pe1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmcsc10.pfb></
 usr/share/texmf/fonts/type1/public/lm/lmex10.pfb></usr/share/texmf/fonts/type1/
@@ -747,10 +796,10 @@ lic/lm/lmsy7.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy8.pfb></usr/share/
 texmf/fonts/type1/public/lm/lmtk10.pfb></usr/share/texmf/fonts/type1/public/lm/
 lmtt10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/m
 sbm10.pfb>
-Output written on main.pdf (17 pages, 2061928 bytes).
+Output written on main.pdf (17 pages, 2066561 bytes).
 PDF statistics:
- 471 PDF objects out of 1000 (max. 8388607)
- 342 compressed objects within 4 object streams
- 80 named destinations out of 1000 (max. 500000)
+ 487 PDF objects out of 1000 (max. 8388607)
+ 358 compressed objects within 4 object streams
+ 84 named destinations out of 1000 (max. 500000)
  55317 words of extra memory for PDF output out of 61914 (max. 10000000)
 
