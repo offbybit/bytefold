@@ -303,6 +303,7 @@ static void print_usage(const char *prog) {
 int main(int argc, char **argv) {
     const char *foldseek_prefix = NULL;
     const char *idmap_path = NULL;
+    const char *dump_fp32_path = NULL;
     int n_threads = omp_get_max_threads();
     size_t batch_cap = 65536U;
 
@@ -320,6 +321,9 @@ int main(int argc, char **argv) {
         } else if (strcmp(argv[a], "--idmap") == 0) {
             if (a + 1 >= argc) die("--idmap requires a file path");
             idmap_path = argv[++a];
+        } else if (strcmp(argv[a], "--dump-fp32") == 0) {
+            if (a + 1 >= argc) die("--dump-fp32 requires a file path");
+            dump_fp32_path = argv[++a];
         } else if (strcmp(argv[a], "--batch") == 0) {
             if (a + 1 >= argc) die("--batch requires a positive integer");
             long b = atol(argv[++a]);
@@ -538,6 +542,14 @@ int main(int argc, char **argv) {
         if (!batch_planes[p]) die("OOM allocating batch plane buffer");
     }
     uint8_t *batch_idmap_offs = idmap_path ? (uint8_t *)malloc(eff_batch * 8U) : NULL;
+    int fp32_fd = -1;
+    float *batch_fp32 = NULL;
+    if (dump_fp32_path) {
+        fp32_fd = open(dump_fp32_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        if (fp32_fd < 0) die("cannot create --dump-fp32 output");
+        batch_fp32 = (float *)malloc(eff_batch * (size_t)dim * sizeof(float));
+        if (!batch_fp32) die("OOM allocating batch_fp32");
+    }
     if (!batch || !batch_ids || (out_hdr.has_bias && !batch_bias) || (idmap_path && !batch_idmap_offs)) {
         die("OOM allocating batch buffers");
     }
@@ -790,6 +802,9 @@ int main(int argc, char **argv) {
                     const float *qrow = Q_rot + (size_t)r * (size_t)dim;
                     for (int c = 0; c < dim; ++c) z_rot[c] += vr * qrow[c];
                 }
+                if (batch_fp32) {
+                    memcpy(batch_fp32 + bi * (size_t)dim, z_rot, (size_t)dim * sizeof(float));
+                }
 
                 size_t base_w = bi * (size_t)n_words;
                 for (int d = 0; d < dim; ++d) {
@@ -849,6 +864,13 @@ int main(int argc, char **argv) {
                           + written * plane_row_bytes;
             if (!bf_pwrite_all(out_fd, batch_planes[p], bcnt * (size_t)plane_row_bytes, poff)) {
                 die("pwrite batch_planes failed");
+            }
+        }
+
+        if (fp32_fd >= 0) {
+            uint64_t foff = written * (uint64_t)dim * (uint64_t)sizeof(float);
+            if (!bf_pwrite_all(fp32_fd, batch_fp32, bcnt * (size_t)dim * sizeof(float), foff)) {
+                die("pwrite batch_fp32 failed");
             }
         }
 
@@ -927,6 +949,9 @@ int main(int argc, char **argv) {
         if (!bf_pwrite_all(idmap_fd, ihdr, sizeof(ihdr), 0ULL)) die("failed backfilling .idmap header");
         if (close(idmap_fd) != 0) die("close out.idmap failed");
     }
+    if (fp32_fd >= 0) {
+        if (close(fp32_fd) != 0) die("close --dump-fp32 failed");
+    }
 
     double total_sec = monotonic_sec() - t_start;
     double avg_rate = (total_sec > 1e-6) ? ((double)written / total_sec) : 0.0;
@@ -952,6 +977,7 @@ int main(int argc, char **argv) {
         free(scratches[t].touched); free(scratches[t].counts);
     }
     free(scratches);
+    free(batch_fp32);
     free(batch_idmap_offs);
     for (int p = 0; p < n_bits; ++p) free(batch_planes[p]);
     free(batch_bias);

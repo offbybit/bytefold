@@ -1,0 +1,35 @@
+% Supplementary Table 4: 66.7M Stratified Recall, Diagnostics, and Cross-20,000x Anchor-CSLS Ablation
+\begin{table*}[htbp]
+\centering
+\caption{\textbf{Stratified sensitivity diagnostics on AFDB50 (66.7M) and cross-20,000$\times$ Anchor-CSLS hubness ablation on 66.7M and 241.1M.} Top: sensitivity breakdown for exact linear scan ($C=0$) and MSB cascade ($C=40\text{k}$) across global structural homology regimes, sequence-identity strata, query length strata, and query-level Hit@K / cap-normalized recall. Bottom: zero-retraining Anchor-CSLS ($M=1{,}024$ frozen SCOPe40 anchors) ON versus \texttt{--disable-csls} across both recall and Top-500 in-degree hubness ($N_q=1{,}000$).}
+\label{tab:supp_recall_csls}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Diagnostic Axis / Stratum} & \textbf{Mode} & \textbf{$N_q$ / Pairs} & \textbf{R@100} & \textbf{R@500} & \textbf{R@1000} & \textbf{R@5000} & \textbf{Hit@500 / Prec@100} \\
+\midrule
+Global homolog ($q\text{TM},t\text{TM}\ge 0.70$) & Exact ($C=0$) & 47 / 6,471 & 0.335 & \textbf{0.513} & 0.587 & \textbf{0.758} & --- \\
+Global homolog ($q\text{TM},t\text{TM}\ge 0.70$) & Cascade ($C=40\text{k}$) & 47 / 6,471 & 0.332 & 0.494 & 0.551 & 0.705 & --- \\
+Global homolog ($q\text{TM},t\text{TM}\ge 0.50$) & Exact ($C=0$) & 62 / 20,817 & 0.164 & 0.293 & 0.367 & 0.536 & \textbf{93.5\%} / 28.0\% \\
+Global homolog ($q\text{TM},t\text{TM}\ge 0.50$) & Cascade ($C=40\text{k}$) & 62 / 20,817 & 0.157 & 0.280 & 0.337 & 0.469 & 91.9\% / 27.4\% \\
+All local ($\text{alnTM}\ge 0.50$; med. 734/q) & Exact ($C=0$) & 83 / 49,969 & 0.048 & 0.102 & 0.136 & 0.250 & 79.5\% / 26.1\% \\
+Strongest Top-10 / Top-50 local truth & Exact ($C=0$) & 83 / 752 & 0.121 & 0.175 & 0.197 & 0.274 & Cap-norm R@100: 0.271 \\
+\midrule
+Stratum: $\text{fident} < 0.20$ (twilight) & Exact ($C=0$) & 71 / 16,197 & 0.013 & 0.041 & 0.068 & 0.174 & $C=40\text{k}$ R@500: 0.035 \\
+Stratum: $0.20 \le \text{fident} \le 0.30$ & Exact ($C=0$) & 74 / 19,463 & 0.046 & 0.117 & 0.150 & 0.272 & $C=40\text{k}$ R@500: 0.116 \\
+Stratum: $\text{fident} > 0.30$ & Exact ($C=0$) & 73 / 14,309 & 0.159 & 0.247 & 0.293 & 0.401 & $C=40\text{k}$ R@500: 0.237 \\
+Stratum: $L_q < 100$ aa & Exact ($C=0$) & 13 / 2,330 & 0.028 & 0.044 & 0.056 & 0.158 & $C=40\text{k}$ R@500: 0.025 \\
+Stratum: $100 \le L_q \le 400$ aa & Exact ($C=0$) & 48 / 35,380 & 0.041 & 0.107 & 0.150 & 0.276 & $C=40\text{k}$ R@500: 0.103 \\
+Stratum: $L_q > 400$ aa & Exact ($C=0$) & 22 / 12,259 & 0.076 & 0.127 & 0.153 & 0.249 & $C=40\text{k}$ R@500: 0.126 \\
+\midrule
+\multicolumn{8}{@{}l@{}}{\textbf{Anchor-CSLS Hubness \& Recall Ablation ($M=1{,}024$ frozen SCOPe40 anchors, $C=40\text{k}$, zero retraining)}} \\
+\midrule
+AFDB50 (66.7M) Recall ($N_q=83$) & Anchor-CSLS ON & 83 / 49,969 & 0.0441 & 0.0968 & 0.1270 & 0.2100 & \textbf{+0.40 to +1.19 pp} across $K$ \\
+AFDB50 (66.7M) Recall ($N_q=83$) & \texttt{--disable-csls} & 83 / 49,969 & 0.0401 & 0.0893 & 0.1162 & 0.1981 & Baseline (no bias) \\
+AFDB50 (66.7M) Top-500 Hubness & ON vs OFF & 1,000 / 499k & \multicolumn{2}{r}{Gini: 0.0178 vs 0.0322} & \multicolumn{2}{r}{Max hub: 5 vs 8} & \textbf{Gini -44.7\%}, +7,496 unique \\
+AFDB (241.1M) Top-500 Hubness & ON vs OFF & 1,000 / 499k & \multicolumn{2}{r}{Gini: 0.0043 vs 0.0069} & \multicolumn{2}{r}{Max hub: 3 vs 5} & \textbf{Gini -37.0\%}, +1,282 unique \\
+\bottomrule
+\end{tabular}
+\end{table*}

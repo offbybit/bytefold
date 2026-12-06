@@ -1,0 +1,28 @@
+% Supplementary Table: Top-10 Independent Dark-Proteome Twilight-Zone Structural Discoveries
+% Auto-generated from results/cloud_bundle_v1.3/fig4_candidates.tsv & fig4_micro_audit.md
+% Requires: \usepackage{booktabs,array,makecell}
+\begin{table*}[htbp]
+\centering
+\caption{\textbf{Top-10 curated twilight-zone candidate structural matches (nine non-paralogous loci) mined from 241.1M AlphaFold DB structures.} All ten query proteins are reviewed UniProt/Swiss-Prot uncharacterized entries with zero Pfam and zero InterPro domain annotations ($\text{pLDDT} \ge 82$, length $\ge 121$ aa, globular non-rod architectures; \texttt{P29581} and \texttt{P29580} are operon paralogs). Every structural match falls in the sequence twilight zone ($\text{fident} < 20\%$, $\text{alnTM} \ge 0.65$, global $q\text{TM}, t\text{TM} \ge 0.56$). Micro-structural active-site inspection and genomic synteny auditing prevent false catalytic transfer (e.g., distinguishing the predicted catalytically inactive PD-(D/E)XK pseudo-nuclease P29581 and P-loop-divergent O66616 from active-site-conserved Q09245).}
+\label{tab:supp_dark_proteome}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}cllllrrrrlp{4.4cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Placement} & \textbf{Dark Query (Org.)} & \textbf{Target (Pfam)} & \textbf{Known Function} & \textbf{pLDDT} & \textbf{fident} & \textbf{alnTM} & \textbf{lDDT} & \textbf{RMSD} & \textbf{Micro-Audit \& Biological Verdict} \\
+\midrule
+1 & \textbf{Main Fig. 4b} & \textbf{O83763} (\textit{T. pallidum}) & A0A1L3GJF6 (PF06835) & LptC periplasmic protein & 82.3 & 15.0\% & 0.862 & 0.819 & 1.23 \AA{} (143 aa) & 10/10 vs 9/9 $\beta$-jellyroll strands; blind retrieval of putative non-LPS glycolipid LptC homolog in LPS-lacking T. pallidum \\
+2 & \textbf{Main Fig. 4c} & \textbf{O67900} (\textit{A. aeolicus}) & A0A0J1L6H8 (PF11104) & Pilus assembly protein PilM & 90.3 & 10.9\% & 0.747 & 0.563 & 2.49 \AA{} (249 aa) & Globular 8$\alpha$/14$\beta$ candidate PilM-like fold (elong. 1.13); genomic synteny with aq\_2147 (pal, OM lipoprotein) \& aq\_2151 (pilU, T4P ATPase) \\
+3 & \textbf{Main Fig. 4d} & \textbf{Q09245} (\textit{C. elegans}) & A0A9P1IXU7 (PF05050) & FkbM methyltransferase & 83.2 & 17.6\% & 0.651 & 0.609 & 1.91 \AA{} (202 aa) & Putative metazoan (C. elegans) Rossmann FkbM; intact SAM VT-G---D (0.32--1.88 \AA{}), pocket cluster \& C-term FLVNxExxECR (0.30--1.01 \AA{}) \\
+4 & \textbf{Main Fig. 4e} & \textbf{P29581} (\textit{M. thermautotrophicus}) & Q5JGD9 (PF01870) & Hjc resolvase (EC 3.1.21.10) & 92.1 & 18.4\% & 0.834 & 0.690 & 1.76 \AA{} (106 aa) & Predicted catalytically inactive PD-(D/E)XK pseudo-nuclease: Mg$^{2+}$ tetrad E10/D34/E47/K49 $\rightarrow$ I4/V28/M41/L43, DNA-binding K9/K48/R69 conserved \\
+\midrule
+5 & Supplementary & \textbf{O66616} (\textit{A. aeolicus}) & A0A1V3L2M1 (PF12804) & MobA guanylyltransferase (EC 2.7.7.77) & 95.5 & 10.9\% & 0.695 & 0.529 & 2.45 \AA{} / 1.88 \AA{} & High-pLDDT (95.5) PF12804 Rossmann fold (also hits A0A9X1VKF5, alnTM 0.849), but lacks MobA GTP P-loop (L9-A10-G11$\rightarrow$V6-F7-Y8) \& D98$\rightarrow$G88 \\
+6 & Supplementary & \textbf{P29580} (\textit{M. thermautotrophicus}) & Q5JGD9 (PF01870) & Hjc resolvase (EC 3.1.21.10) & 91.8 & 19.1\% & 0.815 & 0.678 & \textasciitilde{}1.8 \AA{} (paralog) & Paralog of P29581 (ORF6, 122 aa, same operon); same predicted catalytically inactive Hjc-fold PD-(D/E)XK pseudo-nuclease architecture \\
+7 & Supplementary & \textbf{O67130} (\textit{A. aeolicus}) & G9EIK3 (PF05973) & RelE/ParE family toxin & 91.6 & 17.6\% & 0.751 & 0.603 & --- & Compact $\alpha$/$\beta$ fold (3H/5E, pLDDT 91.6) matching Type II toxin-antitoxin RelE/ParE family toxin (PF05973); putative RNase toxin fold \\
+8 & Supplementary & \textbf{O67492} (\textit{A. aeolicus}) & A0A151CJA8 (PF03886) & ABC transport aux. lipoprotein & 88.4 & 13.4\% & 0.751 & 0.607 & --- & $\alpha$/$\beta$ fold (2H/9E, pLDDT 88.4) matching ABC-type transport auxiliary lipoprotein component domain (PF03886) \\
+9 & Supplementary & \textbf{Q45603} (\textit{B. subtilis}) & A0A8D5UGG1 (PF14343) & PrcB C-terminal domain & 89.6 & 17.9\% & 0.702 & 0.558 & --- & Compact $\beta$-rich $\alpha$/$\beta$ fold (2H/8E, pLDDT 89.6) in B. subtilis (YycS) matching PrcB C-terminal domain (PF14343) \\
+10 & Supplementary & \textbf{Q58173} (\textit{M. jannaschii}) & A0A1D2YW93 (PF02915) & Rubrerythrin diiron domain & 92.1 & 15.5\% & 0.839 & 0.670 & --- & Globular 4-helix bundle (4H/0E, pLDDT 92.1) in M. jannaschii matching rubrerythrin diiron-binding domain (PF02915) \\
+\bottomrule
+\end{tabular}
+\end{table*}

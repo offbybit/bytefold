@@ -132,7 +132,8 @@ int biobit_cascade_search_one_query(
     int topk,
     uint16_t *hd_buf,
     uint64_t *hist,
-    HeapItem *heap_row) {
+    HeapItem *heap_row,
+    uint64_t *out_survivors) {
 
     int h_size = 0;
     int dim = n_words << 6;
@@ -163,6 +164,7 @@ int biobit_cascade_search_one_query(
             tm += step;
         }
         heap_sort_desc(heap_row, h_size);
+        if (out_survivors) *out_survivors = n_db;
         return h_size;
     }
 
@@ -272,6 +274,7 @@ int biobit_cascade_search_one_query(
     }
 
     heap_sort_desc(heap_row, h_size);
+    if (out_survivors) *out_survivors = survivors;
     return h_size;
 }
 
@@ -415,6 +418,7 @@ int main(int argc, char **argv) {
     int low_mem = 0;
     const char *idmap_path = NULL;
     const char *latency_log_path = NULL;
+    const char *survivor_log_path = NULL;
 
     for (int a = 1; a < argc; ++a) {
         if (strcmp(argv[a], "--skip-self") == 0) {
@@ -433,6 +437,9 @@ int main(int argc, char **argv) {
         } else if (strcmp(argv[a], "--latency-log") == 0) {
             if (a + 1 >= argc) die("--latency-log requires a file path");
             latency_log_path = argv[++a];
+        } else if (strcmp(argv[a], "--survivor-log") == 0) {
+            if (a + 1 >= argc) die("--survivor-log requires a file path");
+            survivor_log_path = argv[++a];
         } else if (strcmp(argv[a], "-h") == 0 || strcmp(argv[a], "--help") == 0) {
             print_usage(argv[0]);
             return 0;
@@ -526,12 +533,19 @@ int main(int argc, char **argv) {
         if (!flat) die("cannot open --latency-log file");
     }
 
+    FILE *fsurv = NULL;
+    if (survivor_log_path) {
+        fsurv = fopen(survivor_log_path, "w");
+        if (!fsurv) die("cannot open --survivor-log file");
+    }
+
     /* Chunked query-parallel execution with strictly deterministic query-order output */
     uint64_t q_chunk = (qf.hdr.n_items < 256ULL) ? qf.hdr.n_items : 256ULL;
     HeapItem *chunk_rows = (HeapItem *)malloc((size_t)q_chunk * (size_t)topk * sizeof(HeapItem));
     int *chunk_hsizes = (int *)malloc((size_t)q_chunk * sizeof(int));
     double *chunk_lat_ms = flat ? (double *)malloc((size_t)q_chunk * sizeof(double)) : NULL;
-    if (!chunk_rows || !chunk_hsizes || (flat && !chunk_lat_ms)) {
+    uint64_t *chunk_surv = fsurv ? (uint64_t *)malloc((size_t)q_chunk * sizeof(uint64_t)) : NULL;
+    if (!chunk_rows || !chunk_hsizes || (flat && !chunk_lat_ms) || (fsurv && !chunk_surv)) {
         die("OOM allocating query chunk result buffer");
     }
 
@@ -546,6 +560,7 @@ int main(int argc, char **argv) {
             size_t q_off = (size_t)(qi * (uint64_t)n_words);
             int64_t skip_idx = skip_self ? (int64_t)qi : (int64_t)-1;
             double t0 = chunk_lat_ms ? monotonic_ms() : 0.0;
+            uint64_t surv_cnt = 0ULL;
             chunk_hsizes[li] = biobit_cascade_search_one_query(
                 qf.planes[0] + q_off,
                 qf.planes[1] + q_off,
@@ -561,7 +576,9 @@ int main(int argc, char **argv) {
                 topk,
                 thr_hd[tid],
                 thr_hist[tid],
-                chunk_rows + (size_t)li * (size_t)topk);
+                chunk_rows + (size_t)li * (size_t)topk,
+                chunk_surv ? &surv_cnt : NULL);
+            if (chunk_surv) chunk_surv[li] = surv_cnt;
             if (chunk_lat_ms) {
                 double dt = monotonic_ms() - t0;
                 chunk_lat_ms[li] = (dt > 0.0) ? dt : 1e-6;
@@ -573,6 +590,10 @@ int main(int argc, char **argv) {
             const char *qid = qf.ids + (size_t)(qi * (uint64_t)BF_CBIN_ID_LEN);
             if (flat) {
                 fprintf(flat, "%llu\t%s\t%.6f\n", (unsigned long long)qi, qid, chunk_lat_ms[li]);
+            }
+            if (fsurv) {
+                fprintf(fsurv, "%llu\t%s\t%llu\n", (unsigned long long)qi, qid,
+                        (unsigned long long)chunk_surv[li]);
             }
             const HeapItem *row = chunk_rows + (size_t)li * (size_t)topk;
             int h_size = chunk_hsizes[li];
@@ -586,7 +607,9 @@ int main(int argc, char **argv) {
     }
 
     if (flat) fclose(flat);
+    if (fsurv) fclose(fsurv);
     free(chunk_lat_ms);
+    free(chunk_surv);
     fclose(fout);
     free(io_buf);
     free(chunk_hsizes);

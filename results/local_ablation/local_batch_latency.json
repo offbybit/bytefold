@@ -1,0 +1,189 @@
+{
+  "cpu_model": "AMD Ryzen 7 PRO 5850U with Radeon Graphics",
+  "cpu_threads_avail": 16,
+  "isa_flags": [
+    "popcnt",
+    "avx2"
+  ],
+  "n_db_domains": 11211,
+  "topk": 500,
+  "repeats": 5,
+  "benchmarks": [
+    {
+      "n_queries": 1,
+      "threads": 1,
+      "cascade_C": 0,
+      "encode_med_ms": 50.64,
+      "search_med_ms": 1.81,
+      "e2e_med_ms": 52.39,
+      "e2e_sd_ms": 3.63,
+      "search_ms_per_query": 1.806,
+      "e2e_ms_per_query": 52.387
+    },
+    {
+      "n_queries": 1,
+      "threads": 1,
+      "cascade_C": 2000,
+      "encode_med_ms": 50.99,
+      "search_med_ms": 1.7,
+      "e2e_med_ms": 52.67,
+      "e2e_sd_ms": 1.17,
+      "search_ms_per_query": 1.697,
+      "e2e_ms_per_query": 52.675
+    },
+    {
+      "n_queries": 1,
+      "threads": 16,
+      "cascade_C": 0,
+      "encode_med_ms": 54.42,
+      "search_med_ms": 2.65,
+      "e2e_med_ms": 59.23,
+      "e2e_sd_ms": 4.9,
+      "search_ms_per_query": 2.654,
+      "e2e_ms_per_query": 59.235
+    },
+    {
+      "n_queries": 1,
+      "threads": 16,
+      "cascade_C": 2000,
+      "encode_med_ms": 61.48,
+      "search_med_ms": 2.61,
+      "e2e_med_ms": 64.1,
+      "e2e_sd_ms": 12.94,
+      "search_ms_per_query": 2.613,
+      "e2e_ms_per_query": 64.096
+    },
+    {
+      "n_queries": 10,
+      "threads": 1,
+      "cascade_C": 0,
+      "encode_med_ms": 57.51,
+      "search_med_ms": 5.42,
+      "e2e_med_ms": 62.93,
+      "e2e_sd_ms": 2.98,
+      "search_ms_per_query": 0.542,
+      "e2e_ms_per_query": 6.293
+    },
+    {
+      "n_queries": 10,
+      "threads": 1,
+      "cascade_C": 2000,
+      "encode_med_ms": 59.0,
+      "search_med_ms": 4.01,
+      "e2e_med_ms": 63.24,
+      "e2e_sd_ms": 2.85,
+      "search_ms_per_query": 0.401,
+      "e2e_ms_per_query": 6.324
+    },
+    {
+      "n_queries": 10,
+      "threads": 16,
+      "cascade_C": 0,
+      "encode_med_ms": 74.08,
+      "search_med_ms": 7.42,
+      "e2e_med_ms": 81.5,
+      "e2e_sd_ms": 10.14,
+      "search_ms_per_query": 0.742,
+      "e2e_ms_per_query": 8.15
+    },
+    {
+      "n_queries": 10,
+      "threads": 16,
+      "cascade_C": 2000,
+      "encode_med_ms": 72.07,
+      "search_med_ms": 5.2,
+      "e2e_med_ms": 77.93,
+      "e2e_sd_ms": 3.65,
+      "search_ms_per_query": 0.52,
+      "e2e_ms_per_query": 7.793
+    },
+    {
+      "n_queries": 100,
+      "threads": 1,
+      "cascade_C": 0,
+      "encode_med_ms": 100.37,
+      "search_med_ms": 42.36,
+      "e2e_med_ms": 144.12,
+      "e2e_sd_ms": 9.47,
+      "search_ms_per_query": 0.424,
+      "e2e_ms_per_query": 1.441
+    },
+    {
+      "n_queries": 100,
+      "threads": 1,
+      "cascade_C": 2000,
+      "encode_med_ms": 100.04,
+      "search_med_ms": 25.48,
+      "e2e_med_ms": 126.82,
+      "e2e_sd_ms": 3.91,
+      "search_ms_per_query": 0.255,
+      "e2e_ms_per_query": 1.268
+    },
+    {
+      "n_queries": 100,
+      "threads": 16,
+      "cascade_C": 0,
+      "encode_med_ms": 89.52,
+      "search_med_ms": 19.4,
+      "e2e_med_ms": 107.69,
+      "e2e_sd_ms": 6.6,
+      "search_ms_per_query": 0.194,
+      "e2e_ms_per_query": 1.077
+    },
+    {
+      "n_queries": 100,
+      "threads": 16,
+      "cascade_C": 2000,
+      "encode_med_ms": 95.63,
+      "search_med_ms": 21.98,
+      "e2e_med_ms": 118.78,
+      "e2e_sd_ms": 7.0,
+      "search_ms_per_query": 0.22,
+      "e2e_ms_per_query": 1.188
+    },
+    {
+      "n_queries": 1000,
+      "threads": 1,
+      "cascade_C": 0,
+      "encode_med_ms": 591.98,
+      "search_med_ms": 408.15,
+      "e2e_med_ms": 1004.21,
+      "e2e_sd_ms": 35.87,
+      "search_ms_per_query": 0.408,
+      "e2e_ms_per_query": 1.004
+    },
+    {
+      "n_queries": 1000,
+      "threads": 1,
+      "cascade_C": 2000,
+      "encode_med_ms": 562.45,
+      "search_med_ms": 246.61,
+      "e2e_med_ms": 808.53,
+      "e2e_sd_ms": 9.76,
+      "search_ms_per_query": 0.247,
+      "e2e_ms_per_query": 0.809
+    },
+    {
+      "n_queries": 1000,
+      "threads": 16,
+      "cascade_C": 0,
+      "encode_med_ms": 206.8,
+      "search_med_ms": 185.74,
+      "e2e_med_ms": 391.76,
+      "e2e_sd_ms": 2.63,
+      "search_ms_per_query": 0.186,
+      "e2e_ms_per_query": 0.392
+    },
+    {
+      "n_queries": 1000,
+      "threads": 16,
+      "cascade_C": 2000,
+      "encode_med_ms": 209.6,
+      "search_med_ms": 149.9,
+      "e2e_med_ms": 355.45,
+      "e2e_sd_ms": 11.49,
+      "search_ms_per_query": 0.15,
+      "e2e_ms_per_query": 0.355
+    }
+  ]
+}

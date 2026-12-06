@@ -1,0 +1,257 @@
+\begin{thebibliography}{29}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Berman et~al.(2000)Berman, Westbrook, Feng, Gilliland, Bhat, Weissig,
+  Shindyalov, and Bourne]{berman2000pdb}
+Helen~M. Berman, John Westbrook, Zukang Feng, Gary Gilliland, T.~N. Bhat, Helge
+  Weissig, Ilya~N. Shindyalov, and Philip~E. Bourne.
+\newblock The {Protein Data Bank}.
+\newblock \emph{Nucleic Acids Research}, 28\penalty0 (1):\penalty0 235--242,
+  2000.
+\newblock \doi{10.1093/nar/28.1.235}.
+
+\bibitem[Jumper et~al.(2021)Jumper, Evans, Pritzel, Green, Figurnov,
+  Ronneberger, Tunyasuvunakool, Bates, {\v{Z}}{\'i}dek, Potapenko,
+  et~al.]{jumper2021alphafold}
+John Jumper, Richard Evans, Alexander Pritzel, Tim Green, Michael Figurnov,
+  Olaf Ronneberger, Kathryn Tunyasuvunakool, Russ Bates, Augustin
+  {\v{Z}}{\'i}dek, Anna Potapenko, et~al.
+\newblock Highly accurate protein structure prediction with {AlphaFold}.
+\newblock \emph{Nature}, 596\penalty0 (7873):\penalty0 583--589, 2021.
+\newblock \doi{10.1038/s41586-021-03819-2}.
+
+\bibitem[Varadi et~al.(2022)Varadi, Anyango, Deshpande, Nair, Natassia,
+  Yordanova, Yuan, Stroe, Wood, Laydon, et~al.]{varadi2022alphafolddb}
+Mihaly Varadi, Stephen Anyango, Mandar Deshpande, Sreenath Nair, Cindy
+  Natassia, Galabina Yordanova, David Yuan, Oana Stroe, Gemma Wood, Agata
+  Laydon, et~al.
+\newblock {AlphaFold} protein structure database: massively expanding the
+  structural coverage of protein-sequence space with high-accuracy models.
+\newblock \emph{Nucleic Acids Research}, 50\penalty0 (D1):\penalty0 D439--D444,
+  2022.
+\newblock \doi{10.1093/nar/gkab1061}.
+
+\bibitem[Lin et~al.(2023)Lin, Akin, Rao, Hie, Zhu, Lu, Smetanin, Verkuil,
+  Kabeli, Shmueli, et~al.]{lin2023esm2}
+Zeming Lin, Halil Akin, Roshan Rao, Brian Hie, Zhongkai Zhu, Wenting Lu, Nikita
+  Smetanin, Robert Verkuil, Ori Kabeli, Yaniv Shmueli, et~al.
+\newblock Evolutionary-scale prediction of atomic-level protein structure with
+  a language model.
+\newblock \emph{Science}, 379\penalty0 (6637):\penalty0 1123--1130, 2023.
+\newblock \doi{10.1126/science.ade2574}.
+
+\bibitem[Varadi et~al.(2024)Varadi, Bertoni, Magana, Paramval, Pidruchna,
+  Radhakrishnan, Tsenkov, Nair, Mirdita, Yeo, et~al.]{varadi2024alphafolddb}
+Mihaly Varadi, Damiano Bertoni, Paulyna Magana, Urmila Paramval, Ivanna
+  Pidruchna, Malarvizhi Radhakrishnan, Maxim Tsenkov, Sreenath Nair, Milot
+  Mirdita, Jingi Yeo, et~al.
+\newblock {AlphaFold} protein structure database in 2024: providing structure
+  coverage for over 214 million protein sequences.
+\newblock \emph{Nucleic Acids Research}, 52\penalty0 (D1):\penalty0 D368--D375,
+  2024.
+\newblock \doi{10.1093/nar/gkad1011}.
+
+\bibitem[Zhang and Skolnick(2005)]{zhang2005tmalign}
+Yang Zhang and Jeffrey Skolnick.
+\newblock {TM-align}: a protein structure alignment algorithm based on the
+  {TM-score}.
+\newblock \emph{Nucleic Acids Research}, 33\penalty0 (7):\penalty0 2302--2309,
+  2005.
+\newblock \doi{10.1093/nar/gki524}.
+
+\bibitem[van Kempen et~al.(2024)van Kempen, Kim, Tumescheit, Mirdita, Lee,
+  Gilchrist, S{\"o}ding, and Steinegger]{vankempen2024foldseek}
+Michel van Kempen, Stephanie~S. Kim, Charlotte Tumescheit, Milot Mirdita,
+  Jeongjae Lee, Cameron L.~M. Gilchrist, Johannes S{\"o}ding, and Martin
+  Steinegger.
+\newblock Fast and accurate protein structure search with {Foldseek}.
+\newblock \emph{Nature Biotechnology}, 42\penalty0 (2):\penalty0 243--246,
+  2024.
+\newblock \doi{10.1038/s41587-023-01773-0}.
+
+\bibitem[Steinegger and S{\"o}ding(2017)]{steinegger2017mmseqs2}
+Martin Steinegger and Johannes S{\"o}ding.
+\newblock {MMseqs2} enables sensitive protein sequence searching for the
+  analysis of massive data sets.
+\newblock \emph{Nature Biotechnology}, 35\penalty0 (11):\penalty0 1026--1028,
+  2017.
+\newblock \doi{10.1038/nbt.3988}.
+
+\bibitem[Smith and Waterman(1981)]{smith1981identification}
+Temple~F. Smith and Michael~S. Waterman.
+\newblock Identification of common molecular subsequences.
+\newblock \emph{Journal of Molecular Biology}, 147\penalty0 (1):\penalty0
+  195--197, 1981.
+\newblock \doi{10.1016/0022-2836(81)90087-5}.
+
+\bibitem[Hamamsy et~al.(2024)Hamamsy, Morton, Blackwell, Berenberg, Carriero,
+  Gligorijevic, Strauss, Koehler~Leman, Cho, and Bonneau]{hamamsy2024tmvec}
+Tymor Hamamsy, James~T. Morton, Robert Blackwell, Daniel Berenberg, Nicholas
+  Carriero, Vladimir Gligorijevic, Charlie E.~M. Strauss, Julia Koehler~Leman,
+  Kyunghyun Cho, and Richard Bonneau.
+\newblock Protein remote homology detection and structural alignment using deep
+  learning.
+\newblock \emph{Nature Biotechnology}, 42\penalty0 (6):\penalty0 975--985,
+  2024.
+\newblock \doi{10.1038/s41587-023-01917-2}.
+
+\bibitem[Heinzinger et~al.(2024)Heinzinger, Weissenow, Gomez~Sanchez, Henkel,
+  Mirdita, Steinegger, and Rost]{heinzinger2024prostt5}
+Michael Heinzinger, Konstantin Weissenow, Joaquin Gomez~Sanchez, Adrian Henkel,
+  Milot Mirdita, Martin Steinegger, and Burkhard Rost.
+\newblock Bilingual language model for protein sequence and structure.
+\newblock \emph{NAR Genomics and Bioinformatics}, 6\penalty0 (4):\penalty0
+  lqae150, 2024.
+\newblock \doi{10.1093/nargab/lqae150}.
+
+\bibitem[Liu et~al.(2025)Liu, Zhang, Zhou, and Shen]{liu2025foldexplorer}
+Yuan Liu, Ying Zhang, Zhen Zhou, and Hong-Bin Shen.
+\newblock {FoldExplorer}: fast and accurate protein structure search with
+  sequence-enhanced graph embedding.
+\newblock \emph{Journal of Molecular Biology}, 437\penalty0 (21):\penalty0
+  169412, 2025.
+\newblock \doi{10.1016/j.jmb.2025.169412}.
+
+\bibitem[Kandathil et~al.(2025)Kandathil, Lau, Buchan, and
+  Jones]{kandathil2025merizosearch}
+Shaun~M. Kandathil, Andy~M. Lau, Daniel W.~A. Buchan, and David~T. Jones.
+\newblock Foldclass and {Merizo-search}: scalable structural similarity search
+  for single- and multi-domain proteins using geometric learning.
+\newblock \emph{Bioinformatics}, 41\penalty0 (5):\penalty0 btaf277, 2025.
+\newblock \doi{10.1093/bioinformatics/btaf277}.
+
+\bibitem[Charikar(2002)]{charikar2002similarity}
+Moses~S. Charikar.
+\newblock Similarity estimation techniques from rounding algorithms.
+\newblock In \emph{Proceedings of the 34th Annual ACM Symposium on Theory of
+  Computing (STOC)}, pages 380--388, 2002.
+\newblock \doi{10.1145/509907.509965}.
+
+\bibitem[J{\'e}gou et~al.(2011)J{\'e}gou, Douze, and Schmid]{jegou2011pq}
+Herv{\'e} J{\'e}gou, Matthijs Douze, and Cordelia Schmid.
+\newblock Product quantization for nearest neighbor search.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine
+  Intelligence}, 33\penalty0 (1):\penalty0 117--128, 2011.
+\newblock \doi{10.1109/TPAMI.2010.57}.
+
+\bibitem[Gao and Long(2024)]{gao2024rabitq}
+Jianyang Gao and Cheng Long.
+\newblock {RaBitQ}: quantizing high-dimensional vectors with a theoretical
+  error bound for approximate nearest neighbor search.
+\newblock \emph{Proceedings of the ACM on Management of Data}, 2\penalty0
+  (3):\penalty0 1--27, 2024.
+\newblock \doi{10.1145/3654970}.
+
+\bibitem[Radovanovi{\'c} et~al.(2010)Radovanovi{\'c}, Nanopoulos, and
+  Ivanovi{\'c}]{radovanovic2010hubs}
+Milo{\v{s}} Radovanovi{\'c}, Alexandros Nanopoulos, and Mirjana Ivanovi{\'c}.
+\newblock Hubs in space: popular nearest neighbors in high-dimensional data.
+\newblock \emph{Journal of Machine Learning Research}, 11:\penalty0 2487--2531,
+  2010.
+
+\bibitem[Conneau et~al.(2018)Conneau, Lample, Ranzato, Denoyer, and
+  J{\'e}gou]{conneau2018csls}
+Alexis Conneau, Guillaume Lample, Marc'Aurelio Ranzato, Ludovic Denoyer, and
+  Herv{\'e} J{\'e}gou.
+\newblock Word translation without parallel data.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2018.
+\newblock arXiv:1710.04087.
+
+\bibitem[Fox et~al.(2014)Fox, Brenner, and Chandonia]{fox2014scope}
+Naomi~K. Fox, Steven~E. Brenner, and John-Marc Chandonia.
+\newblock {SCOPe}: Structural classification of proteins---extended,
+  integrating {SCOP} and {ASTRAL} data and classification of new structures.
+\newblock \emph{Nucleic Acids Research}, 42\penalty0 (D1):\penalty0 D304--D309,
+  2014.
+\newblock \doi{10.1093/nar/gkt1240}.
+
+\bibitem[Chandonia et~al.(2019)Chandonia, Fox, and Brenner]{chandonia2019scope}
+John-Marc Chandonia, Naomi~K. Fox, and Steven~E. Brenner.
+\newblock {SCOPe}: classification of large macromolecular structures in the
+  structural classification of proteins---extended database.
+\newblock \emph{Nucleic Acids Research}, 47\penalty0 (D1):\penalty0 D475--D481,
+  2019.
+\newblock \doi{10.1093/nar/gky1134}.
+
+\bibitem[Henikoff and Henikoff(1992)]{henikoff1992blosum}
+Steven Henikoff and Jorja~G. Henikoff.
+\newblock Amino acid substitution matrices from protein blocks.
+\newblock \emph{Proceedings of the National Academy of Sciences}, 89\penalty0
+  (22):\penalty0 10915--10919, 1992.
+\newblock \doi{10.1073/pnas.89.22.10915}.
+
+\bibitem[{The UniProt Consortium}(2025)]{uniprot2025}
+{The UniProt Consortium}.
+\newblock {UniProt}: the universal protein knowledgebase in 2025.
+\newblock \emph{Nucleic Acids Research}, 53\penalty0 (D1):\penalty0 D609--D617,
+  2025.
+\newblock \doi{10.1093/nar/gkae1010}.
+
+\bibitem[Kabsch(1976)]{kabsch1976solution}
+W.~Kabsch.
+\newblock A solution for the best rotation to relate two sets of vectors.
+\newblock \emph{Acta Crystallographica Section A}, 32\penalty0 (5):\penalty0
+  922--923, 1976.
+\newblock \doi{10.1107/S0567739476001873}.
+
+\bibitem[Radolf et~al.(2016)Radolf, Deka, Anand, {\v{S}}majs, Norgard, and
+  Yang]{radolf2016tpallidum}
+J.~D. Radolf, R.~K. Deka, A.~Anand, D.~{\v{S}}majs, M.~V. Norgard, and X.~F.
+  Yang.
+\newblock \textit{Treponema pallidum}, the syphilis spirochete: making a living
+  as a stealth pathogen.
+\newblock \emph{Nature Reviews Microbiology}, 14\penalty0 (12):\penalty0
+  744--759, 2016.
+\newblock \doi{10.1038/nrmicro.2016.141}.
+
+\bibitem[Hawley et~al.(2021)Hawley, Montezuma-Rusca, Delgado, Singh, Uversky,
+  Caimano, Radolf, and Luthra]{hawley2021tp0784}
+K.~L. Hawley, J.~M. Montezuma-Rusca, K.~N. Delgado, N.~Singh, V.~N. Uversky,
+  M.~J. Caimano, J.~D. Radolf, and A.~Luthra.
+\newblock Structural modeling of the \textit{Treponema pallidum} outer membrane
+  protein repertoire: a road map for deconvolution of syphilis pathogenesis and
+  development of a syphilis vaccine.
+\newblock \emph{Journal of Bacteriology}, 203\penalty0 (15):\penalty0
+  e00082--21, 2021.
+\newblock \doi{10.1128/JB.00082-21}.
+
+\bibitem[Bond et~al.(2001)Bond, Kvaratskhelia, Richard, White, and
+  Hunter]{bond2001hjc}
+C.~S. Bond, M.~Kvaratskhelia, D.~Richard, M.~F. White, and W.~N. Hunter.
+\newblock Structure of {Hjc}, a {Holliday} junction resolvase, from
+  \textit{Sulfolobus solfataricus}.
+\newblock \emph{Proceedings of the National Academy of Sciences of the United
+  States of America}, 98\penalty0 (10):\penalty0 5509--5514, 2001.
+\newblock \doi{10.1073/pnas.091613398}.
+
+\bibitem[Barrio-Hernandez et~al.(2023)Barrio-Hernandez, Yeo, J{\"a}nes,
+  Mirdita, Gilchrist, Wein, Varadi, Velankar, Beltrao, and
+  Steinegger]{barriohernandez2023clustering}
+Inigo Barrio-Hernandez, Jingi Yeo, J{\"u}rgen J{\"a}nes, Milot Mirdita, Cameron
+  L.~M. Gilchrist, Tanita Wein, Mihaly Varadi, Sameer Velankar, Pedro Beltrao,
+  and Martin Steinegger.
+\newblock Clustering predicted structures at the scale of the known protein
+  universe.
+\newblock \emph{Nature}, 622\penalty0 (7983):\penalty0 637--645, 2023.
+\newblock \doi{10.1038/s41586-023-06510-w}.
+
+\bibitem[Lau et~al.(2024)Lau, Bordin, Kandathil, Sillitoe, Waman, Wells,
+  Orengo, and Jones]{lau2024ted}
+Andy~M. Lau, Nicola Bordin, Shaun~M. Kandathil, Ian Sillitoe, Vaishali~P.
+  Waman, Jude Wells, Christine~A. Orengo, and David~T. Jones.
+\newblock Exploring structural diversity across the protein universe with {The
+  Encyclopedia of Domains}.
+\newblock \emph{Science}, 386\penalty0 (6721):\penalty0 eadq4946, 2024.
+\newblock \doi{10.1126/science.adq4946}.
+
+\bibitem[{Schr{\"o}dinger, LLC}(2021)]{pymol}
+{Schr{\"o}dinger, LLC}.
+\newblock The {PyMOL} molecular graphics system, version 2.5.
+\newblock \url{https://pymol.org}, 2021.
+
+\end{thebibliography}

@@ -1,0 +1,40 @@
+% Supplementary Table 2: Build, Strong Scaling, Cold/Warm Cache, --low-mem, and SCOPe40 Cross-Scale Repeats
+\begin{table*}[htbp]
+\centering
+\caption{\textbf{Full index construction, multicore strong scaling, cold- versus warm-cache latency, \texttt{--low-mem} parity, and unified SCOPe40 cross-scale repeats across AFDB50 (66.7M) and full AFDB (241.1M).} All measurements were collected on a single 32-physical-core (64-vCPU) Intel Xeon 6982P-C host (495 GiB RAM; NVMe sequential read probe $189.75\text{ MiB s}^{-1}$ / $199.0\text{ MB s}^{-1}$). Index build times report total \texttt{/usr/bin/time -v} process wall time (matching \texttt{db\_stats\_*.json}, including final flush and teardown). Throughput is computed as $N_{\mathrm{db}} \times N_q / t_{\mathrm{wall}}$ in G-proteins$\cdot$s$^{-1}$.}
+\label{tab:supp_scaling}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+\textbf{Dataset ($N$)} & \textbf{Benchmark Mode} & \textbf{Threads} & \textbf{$N_q$} & \textbf{Wall (s)} & \textbf{ms/query} & \textbf{G-prot/s} & \textbf{Peak RSS (GiB)} & \textbf{Notes / Parity} \\
+\midrule
+AFDB50 (66.7M) & Index build (\texttt{.cbin} v2) & 64 & --- & 1466.45 & --- & --- & 37.64 & 10.19 GiB, 164.0 B/item, 0\% skip \\
+AFDB (241.1M) & Index build (\texttt{.cbin} v2) & 64 & --- & 6609.00 & --- & --- & 162.37 & 36.82 GiB, 164.0 B/item, 0\% skip \\
+\midrule
+AFDB50 (66.7M) & Warm search ($C=40\text{k}, K=500$) & 1 & 100 & 56.10 & 561.00 & 0.12 & 10.16 & 1.0$\times$ vs $t=1$ \\
+AFDB50 (66.7M) & Warm search ($C=40\text{k}, K=500$) & 4 & 100 & 16.67 & 166.70 & 0.40 & 10.53 & 3.4$\times$ vs $t=1$ \\
+AFDB50 (66.7M) & Warm search ($C=40\text{k}, K=500$) & 8 & 100 & 9.10 & 91.00 & 0.73 & 11.02 & 6.2$\times$ vs $t=1$ \\
+AFDB50 (66.7M) & Warm search ($C=40\text{k}, K=500$) & 16 & 1000 & 45.49 & 45.49 & 1.47 & 12.27 & 12.3$\times$ vs $t=1$ \\
+AFDB50 (66.7M) & Warm search ($C=40\text{k}, K=500$) & 32 & 1000 & 31.92 & 31.92 & 2.09 & 14.25 & 17.6$\times$ vs $t=1$ \\
+AFDB50 (66.7M) & Warm search ($C=40\text{k}, K=500$) & 64 & 1000 & 21.72 & 21.72 & 3.07 & 18.23 & 25.8$\times$ vs $t=1$ \\
+\midrule
+AFDB (241.1M) & Warm search ($C=40\text{k}, K=500$) & 1 & 50 & 105.97 & 2119.40 & 0.11 & 32.17 & 1.0$\times$ vs $t=1$ \\
+AFDB (241.1M) & Warm search ($C=40\text{k}, K=500$) & 4 & 50 & 30.49 & 609.80 & 0.40 & 33.52 & 3.5$\times$ vs $t=1$ \\
+AFDB (241.1M) & Warm search ($C=40\text{k}, K=500$) & 8 & 50 & 18.40 & 368.00 & 0.66 & 35.31 & 5.8$\times$ vs $t=1$ \\
+AFDB (241.1M) & Warm search ($C=40\text{k}, K=500$) & 16 & 1000 & 160.58 & 160.58 & 1.50 & 44.32 & 13.2$\times$ vs $t=1$ \\
+AFDB (241.1M) & Warm search ($C=40\text{k}, K=500$) & 32 & 1000 & 112.83 & 112.83 & 2.14 & 51.50 & 18.8$\times$ vs $t=1$ \\
+AFDB (241.1M) & Warm search ($C=40\text{k}, K=500$) & 64 & 1000 & 79.02 & 79.02 & 3.05 & 65.86 & 26.8$\times$ vs $t=1$ \\
+\midrule
+AFDB50 (66.7M) & Cold-cache search (dropped) & 64 & 100 & 58.07 & 580.7 & 0.11 & 17.95 & 17,898 major faults \\
+AFDB50 (66.7M) & Warm-cache search (same q100) & 64 & 100 & 4.83 & 48.3 & 1.38 & 17.95 & 0 major faults \\
+AFDB (241.1M) & Cold-cache search (dropped) & 64 & 100 & 214.33 & 2143.3 & 0.11 & 62.07 & 102,998 major faults \\
+AFDB (241.1M) & Warm-cache search (same q100) & 64 & 100 & 18.20 & 182.0 & 1.32 & 62.12 & 1 major fault \\
+AFDB (241.1M) & \texttt{--low-mem} 2-pass ($q=1000$) & 64 & 1000 & 126.47 & 126.47 & 1.91 & 37.14 & SHA-256 bit-exact vs default \\
+\midrule
+AFDB50 (66.7M) & SCOPe40 unified q100 ($n=3$ rep.) & 64 & 100 & 5.03$\pm$0.09 & 50.3$\pm$0.9 & 1.33$\pm$0.02 & 17.97 & Baseline scale ($1.00\times$) \\
+AFDB (241.1M) & SCOPe40 unified q100 ($n=3$ rep.) & 64 & 100 & 20.48$\pm$0.92 & 204.8$\pm$9.2 & 1.18$\pm$0.05 & 33.37 & $3.61\times$ DB, 88.8\% retention \\
+\bottomrule
+\end{tabular}
+\end{table*}
