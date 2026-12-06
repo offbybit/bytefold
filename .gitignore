@@ -3,6 +3,7 @@ figures/
 models/*.benc
 models/*.cbin
 results/cloud_bundle_*/
+results/path_b_ncs/datasets_cache/
 __pycache__/
 *.o
 *.pyc

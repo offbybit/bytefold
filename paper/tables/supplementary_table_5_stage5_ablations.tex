@@ -17,21 +17,22 @@ AFDB50 (100) & Foldseek \texttt{-s 4.0} (matched Hit@500) & 724.03 & 40.2$\times
 AFDB50 (100) & Foldseek \texttt{-s 5.5} (matched Hit@500) & 92.03 & 5.1$\times$ & 139.51 & 41.80\% & 57.28\% & 69.69\% & 91.94\% & OK \\
 \midrule
 Full AFDB (10) & \texttt{--sort-by-structure-bits 0} & 1600.64 & --- & 159.67 & --- & --- & --- & --- & OK \\
-Full AFDB (10) & \texttt{--prefilter-mode 1} & 1800.00 & --- & 82.54 (413.5$^*$) & --- & --- & --- & --- & \textbf{TIMEOUT} \\
+Full AFDB (10) & \texttt{--prefilter-mode 1} & 1800.00 & --- & 82.54 & --- & --- & --- & --- & \textbf{TIMEOUT} \\
 Full AFDB (10) & \texttt{--sort-by-structure-bits 0 --prefilter-mode 1} & 198.22 & --- & 159.67 & --- & --- & --- & --- & OK \\
 \bottomrule
-\multicolumn{10}{@{}l@{}}{\scriptsize $^*$On 241.1M \texttt{--prefilter-mode 1}, \texttt{ungappedprefilter} finished at 82.54~GiB RSS, then \texttt{structurealign} climbed to 413.5~GiB live RSS before 1,800~s timeout (exit 124).}
+\multicolumn{10}{@{}p{0.96\textwidth}@{}}{{\scriptsize All RSS values are read directly from archived \texttt{/usr/bin/time -v} JSON logs; on 241.1M \texttt{--prefilter-mode 1}, \texttt{ungappedprefilter} finished before hitting the 1,800~s timeout (exit 124, logged peak RSS 82.54~GiB).}}
 \end{tabular}
 \vspace{8pt}
 \begin{tabular}{@{}lrrrrrrrrr@{}}
 \toprule
-\textbf{True E2E cgroup (\texttt{Swap=0})} & \textbf{Cap} & \textbf{Max RSS (GiB)} & \textbf{S1 Wall (s)} & \textbf{S1 RSS} & \textbf{subdb Wall (s)} & \textbf{subdb RSS} & \textbf{S2 Wall (s)} & \textbf{S2 RSS} & \textbf{Aligned / OOM} \\
+\textbf{True E2E cgroup (\texttt{Swap=0})} & \textbf{Cap} & \textbf{Max RSS (GiB)} & \textbf{S1 Wall (s)} & \textbf{S1 RSS} & \textbf{subdb Wall (s)} & \textbf{subdb RSS} & \textbf{S2 Wall (s)} & \textbf{S2 RSS} & \textbf{Aligned / Exit} \\
 \midrule
-AFDB50 66.7M ($q=100$) & \textbf{8G} & \textbf{7.93} & 103.1 & 7.93 & 1608.8 & 3.55 & 9.48 & 0.52 & 28,709 / 0-OOM \\
-AFDB50 66.7M ($q=100$) & \textbf{16G} & \textbf{10.01} & 58.0 & 10.01 & 1856.3 & 4.04 & 10.49 & 0.52 & 28,709 / 0-OOM \\
-Full AFDB 241.1M ($q=20$) & \textbf{8G} & \textbf{7.94} & 300.6 & 7.94 & 1173.7 & 7.90 & 7.42 & 0.33 & 7,995 / 0-OOM \\
-Full AFDB 241.1M ($q=20$) & \textbf{16G} & \textbf{15.79} & 209.7 & 15.79 & 988.2 & 11.07 & 7.32 & 0.33 & 7,995 / 0-OOM \\
+AFDB50 66.7M ($q=100$) & \textbf{8G} & \textbf{7.93} & 103.1 & 7.93 & 1608.8 & 3.55 & 9.48 & 0.52 & 28,709 / \texttt{rc=0} \\
+AFDB50 66.7M ($q=100$) & \textbf{16G} & \textbf{10.01} & 58.0 & 10.01 & 1856.3 & 4.04 & 10.49 & 0.52 & 28,709 / \texttt{rc=0} \\
+Full AFDB 241.1M ($q=20$) & \textbf{8G} & \textbf{7.94} & 300.6 & 7.94 & 1173.7 & 7.90 & 7.42 & 0.33 & 7,995 / \texttt{rc=0} \\
+Full AFDB 241.1M ($q=20$) & \textbf{16G} & \textbf{15.79} & 209.7 & 15.79 & 988.2 & 11.07 & 7.32 & 0.33 & 7,995 / \texttt{rc=0} \\
 \bottomrule
+\multicolumn{10}{@{}p{0.96\textwidth}@{}}{{\scriptsize All 12 cgroup subprocesses exited cleanly (\texttt{rc=0}; no exit-137 OOM termination) with identical alignment counts across \texttt{8G} and \texttt{16G}; Stage-1 \texttt{--low-mem} SHA-256 parity was verified separately on 1,000-query runs (Supplementary Table~2).}}
 \end{tabular}
 \end{table*}
 \clearpage

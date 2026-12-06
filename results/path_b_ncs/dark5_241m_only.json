@@ -1,0 +1,77 @@
+{
+  "A0A023PZI1": {
+    "in_fs_any_tm05": false,
+    "n_tw_hits": 1,
+    "top_hits": [
+      {
+        "target": "L2GUY9",
+        "alntm": 0.6272,
+        "qtm": 0.5124,
+        "ttm": 0.5461,
+        "fident": 0.15,
+        "lddt": 0.8243,
+        "alnlen": 93
+      }
+    ]
+  },
+  "O30189": {
+    "in_fs_any_tm05": false,
+    "n_tw_hits": 1,
+    "top_hits": [
+      {
+        "target": "A0A915P7V1",
+        "alntm": 0.6777,
+        "qtm": 0.5674,
+        "ttm": 0.668,
+        "fident": 0.126,
+        "lddt": 0.8582,
+        "alnlen": 119
+      }
+    ]
+  },
+  "O31839": {
+    "in_fs_any_tm05": true,
+    "n_tw_hits": 1,
+    "top_hits": [
+      {
+        "target": "A0A1B9B245",
+        "alntm": 0.6336,
+        "qtm": 0.5206,
+        "ttm": 0.5738,
+        "fident": 0.184,
+        "lddt": 0.5897,
+        "alnlen": 152
+      }
+    ]
+  },
+  "O83495": {
+    "in_fs_any_tm05": true,
+    "n_tw_hits": 1,
+    "top_hits": [
+      {
+        "target": "A0A933FDK5",
+        "alntm": 0.7064,
+        "qtm": 0.6734,
+        "ttm": 0.6942,
+        "fident": 0.182,
+        "lddt": 0.7124,
+        "alnlen": 280
+      }
+    ]
+  },
+  "Q54K37": {
+    "in_fs_any_tm05": true,
+    "n_tw_hits": 1,
+    "top_hits": [
+      {
+        "target": "D3BUV3",
+        "alntm": 0.6217,
+        "qtm": 0.5936,
+        "ttm": 0.6195,
+        "fident": 0.196,
+        "lddt": 0.5798,
+        "alnlen": 610
+      }
+    ]
+  }
+}

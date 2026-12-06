@@ -38,28 +38,7 @@ static int32_t mw_scalar_ref(
     return best;
 }
 
-static int32_t mw_bitserial_fast(
-    const uint64_t *q_base, int qc, int qb,
-    const uint64_t *t_base, int tc, int tb,
-    const int32_t *t_bias, int n_words) {
-    int32_t best = INT32_MIN;
-    int q_stride = qb * n_words;
-    int db_stride = tb * n_words;
-    const uint64_t *qp = q_base;
-    for (int a = 0; a < qc; ++a) {
-        const uint64_t *tp = t_base;
-        for (int b = 0; b < tc; ++b) {
-            int32_t sc = (qb == 4 && tb == 2)
-                ? biobit_score_4x2_inline(qp, tp, n_words)
-                : biobit_score_2x2_inline(qp, tp, n_words);
-            if (t_bias) sc -= t_bias[b];
-            if (sc > best) best = sc;
-            tp += db_stride;
-        }
-        qp += q_stride;
-    }
-    return best;
-}
+/* Calls production biobit_mw_pair_score_inline() from biobit_core.h */
 
 int main(void) {
     const int N_TESTS = 100000;
@@ -79,7 +58,10 @@ int main(void) {
             for (int b = 0; b < tc; ++b) bias[b] = (int32_t)((int64_t)(xorshift64() % 20001ULL) - 10000);
 
             int32_t ref = mw_scalar_ref(q_buf, qc, qb, t_buf, tc, tb, bias, n_words);
-            int32_t fast = mw_bitserial_fast(q_buf, qc, qb, t_buf, tc, tb, bias, n_words);
+            int32_t fast = biobit_mw_pair_score_inline(
+                q_buf, qc, qb, (size_t)qb * (size_t)n_words,
+                t_buf, tc, tb, (size_t)tb * (size_t)n_words,
+                bias, n_words);
             if (ref != fast) {
                 fprintf(stderr, "FAIL mode=%d iter=%d: ref=%d fast=%d\n", mode, it, ref, fast);
                 return 1;

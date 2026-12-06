@@ -130,4 +130,77 @@ static inline int32_t biobit_score_4x2_inline(
     return c_dim - (weighted_hd << 1);
 }
 
+/* Single-source-of-truth split-plane 4x2 scorer (used by production cascade search & diff tests) */
+static inline int32_t biobit_score_4x2_split_inline(
+    const uint64_t *q0, const uint64_t *q1,
+    const uint64_t *q2, const uint64_t *q3,
+    const uint64_t *t_lsb, const uint64_t *t_msb,
+    int n_words) {
+    int32_t h0 = 0, h1 = 0, h2 = 0, h3 = 0, h4 = 0;
+    for (int w = 0; w < n_words; ++w) {
+        uint64_t ta = t_lsb[w], tb = t_msb[w];
+        uint64_t a0 = q0[w], a1 = q1[w], a2 = q2[w], a3 = q3[w];
+        h0 += __builtin_popcountll(a0 ^ ta);
+        h1 += __builtin_popcountll(a0 ^ tb) + __builtin_popcountll(a1 ^ ta);
+        h2 += __builtin_popcountll(a1 ^ tb) + __builtin_popcountll(a2 ^ ta);
+        h3 += __builtin_popcountll(a2 ^ tb) + __builtin_popcountll(a3 ^ ta);
+        h4 += __builtin_popcountll(a3 ^ tb);
+    }
+    int32_t dim = n_words << 6;
+    int32_t c_dim = (dim << 5) + (dim << 3) + (dim << 2) + dim;
+    int32_t weighted_hd = h0 + (h1 << 1) + (h2 << 2) + (h3 << 3) + (h4 << 4);
+    return c_dim - (weighted_hd << 1);
+}
+
+/* Single-source-of-truth Max-Window scorer (used by production mw_search & diff tests) */
+static inline int32_t biobit_mw_pair_score_inline(
+    const uint64_t *q_win_base,
+    int q_wcount,
+    int q_bits,
+    size_t q_stride,
+    const uint64_t *t_win_base,
+    int t_wcount,
+    int db_bits,
+    size_t db_stride,
+    const int32_t *t_bias_base,
+    int n_words) {
+    int32_t best = (-2147483647 - 1);
+    const uint64_t *qp = q_win_base;
+    if (q_bits == 4 && db_bits == 2) {
+        for (int a = 0; a < q_wcount; ++a) {
+            const uint64_t *tp = t_win_base;
+            for (int b = 0; b < t_wcount; ++b) {
+                int32_t sc = biobit_score_4x2_inline(qp, tp, n_words);
+                if (t_bias_base) sc -= t_bias_base[b];
+                if (sc > best) best = sc;
+                tp += db_stride;
+            }
+            qp += q_stride;
+        }
+    } else if (q_bits == 2 && db_bits == 2) {
+        for (int a = 0; a < q_wcount; ++a) {
+            const uint64_t *tp = t_win_base;
+            for (int b = 0; b < t_wcount; ++b) {
+                int32_t sc = biobit_score_2x2_inline(qp, tp, n_words);
+                if (t_bias_base) sc -= t_bias_base[b];
+                if (sc > best) best = sc;
+                tp += db_stride;
+            }
+            qp += q_stride;
+        }
+    } else {
+        for (int a = 0; a < q_wcount; ++a) {
+            const uint64_t *tp = t_win_base;
+            for (int b = 0; b < t_wcount; ++b) {
+                int32_t sc = biobit_score_bitserial_inline(qp, q_bits, tp, db_bits, n_words);
+                if (t_bias_base) sc -= t_bias_base[b];
+                if (sc > best) best = sc;
+                tp += db_stride;
+            }
+            qp += q_stride;
+        }
+    }
+    return best;
+}
+
 #endif /* BIOBIT_CORE_H */

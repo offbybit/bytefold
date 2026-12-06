@@ -18,7 +18,7 @@ fi
 BIN_PATH="$1"
 SYMBOL="${2:-}"
 
-if [[ ! -f "$BIN_PATH" ]]; then
+if [[ "$BIN_PATH" != "--self-test" && ! -f "$BIN_PATH" ]]; then
     echo "[AUDIT FAIL] Binary not found: $BIN_PATH" >&2
     exit 1
 fi
@@ -31,7 +31,32 @@ fi
 # Forbidden mnemonics in integer bitwise / popcnt hot loops:
 # - Integer multiply: mul, imul, mulx, pmul*, vpmul*
 # - Floating-point multiply / FMA: fmul*, mulss, mulsd, mulps, mulpd, vmul*, vfmadd*, vfmsub*, vfnmadd*, vfnmsub*
-FORBIDDEN_REGEX='\b(i?mul[bwlq]?|mulx|fmul[psl]?|mul[sp][sd]|v?p?mul[a-z0-9]*|v?fn?m(add|sub)[a-z0-9]*)\b'
+FORBIDDEN_MNEM_REGEX='^(i?mul[bwlq]?|mulx|fmul[psl]?|mul[sp][sd]|v?p?mul[a-z0-9]*|v?fn?m(add|sub)[a-z0-9]*)$'
+
+check_disasm_stream() {
+    awk -F'\t' -v pat="$FORBIDDEN_MNEM_REGEX" '
+        /^[[:space:]]*[0-9a-fA-F]+:/ && NF >= 3 {
+            asm = $3
+            sub(/^[[:space:]]+/, "", asm)
+            n = split(asm, tok, /[[:space:]]+/)
+            mnem = tolower(tok[1])
+            if (mnem ~ pat) {
+                print $0
+            }
+        }
+    '
+}
+
+if [[ "$1" == "--self-test" ]]; then
+    SAMPLE=$'    2569:\t48 0f af ce          \timul   %rsi,%rcx\n    256d:\tf3 48 0f b8 c0       \tpopcnt %rax,%rax'
+    HIT="$(printf '%s\n' "$SAMPLE" | check_disasm_stream || true)"
+    if [[ -z "$HIT" ]]; then
+        echo "[SELF-TEST FAIL] audit_isa.sh failed to detect synthetic imul!" >&2
+        exit 1
+    fi
+    echo "[SELF-TEST PASS] audit_isa.sh detected synthetic imul: $HIT"
+    exit 0
+fi
 
 TMP_DISASM="$(mktemp)"
 trap 'rm -f "$TMP_DISASM"' EXIT
@@ -49,12 +74,12 @@ else
 fi
 
 # Extract only instruction lines (hex address + colon + bytes + mnemonic)
-INST_LINES="$(grep -E '^[[:space:]]*[0-9a-f]+:' "$TMP_DISASM" || true)"
+INST_LINES="$(grep -E '^[[:space:]]*[0-9a-fA-F]+:' "$TMP_DISASM" || true)"
 TOTAL_INST="$(printf '%s\n' "$INST_LINES" | grep -c . || true)"
-POPCNT_COUNT="$(printf '%s\n' "$INST_LINES" | grep -Eic '\bpopcnt\b' || true)"
+POPCNT_COUNT="$(printf '%s\n' "$INST_LINES" | awk -F'\t' 'NF>=3 { asm=$3; sub(/^[[:space:]]+/, "", asm); split(asm, t, /[[:space:]]+/); if (tolower(t[1]) ~ /^(v?popcnt[bwdq]?)$/) c++ } END { print c+0 }')"
 
-# Check mnemonic column (after the second tab in standard objdump -d output)
-VIOLATIONS="$(printf '%s\n' "$INST_LINES" | awk -F'\t' 'NF>=3 {print $0}' | grep -Ei "\t${FORBIDDEN_REGEX}" || true)"
+# Check exact mnemonic column ($3 after second tab in objdump -d output)
+VIOLATIONS="$(printf '%s\n' "$INST_LINES" | check_disasm_stream || true)"
 
 echo "========================================"
 echo " biobit ISA Disassembly Audit"

@@ -239,8 +239,8 @@ def draw_panel_b(ax):
     ax.text(4.85, 2.45,
             "7.94 GiB peak RSS on 241.1M\n"
             "(S1 + createsubdb + S2 align,\n"
-            "cgroup 8G, Swap=0 → 0-OOM)\n"
-            "Bit-exact SHA-256 vs default",
+            "cgroup 8G, Swap=0 → rc=0)\n"
+            "1,000q Stage-1 SHA-256 exact",
             ha="center", va="top", fontsize=5.05, color=OI_DARK, linespacing=1.26)
     add_arrow(ax, 3.48, 2.36, 3.66, 2.36, color=OI_VERM, lw=0.95, style="-|>", ms=7.0)
 
@@ -258,7 +258,7 @@ def draw_panel_b(ax):
     add_box(ax, 3.68, 0.92, 2.34, 0.64, "white", OI_BORDER, lw=0.65, rad=0.06)
     ax.text(4.85, 1.38, "21.7 ms/q (66.7M) · 79.0 ms/q (241.1M)", ha="center", va="center",
             fontsize=5.30, fontweight="bold", color=OI_DARK)
-    ax.text(4.85, 1.11, "15.4×–60.2× E2E speedup vs Foldseek", ha="center", va="center",
+    ax.text(4.85, 1.11, "15.4×–58.3× warm S1+S2 vs Foldseek", ha="center", va="center",
             fontsize=5.05, color=OI_GREEN, fontweight="bold")
 
     add_arrow(ax, 1.84, 0.91, 1.84, 0.66, color=OI_DARK, lw=1.15)
@@ -268,7 +268,7 @@ def draw_panel_b(ax):
     ax.text(0.36, 0.52, "4. Stage-2: Foldseek Local & TM-Score Verification (Top-K Shortlist Only)",
             ha="left", va="top", fontsize=6.15, fontweight="bold", color="#92400E")
     ax.text(0.36, 0.30,
-            "60.2× E2E speedup (18.0 vs 1,086 s) · 12.9× less Stage-1 RAM (18.0 vs 231.5 GiB) · 93.5% Hit@500 (global TM ≥ 0.50)",
+            "58.3× warm S1+S2 (18.0 vs 1,051 s) · 12.9× less Stage-1 RAM (18.0 vs 231.5 GiB) · 93.5% Hit@500 (global TM ≥ 0.50)",
             ha="left", va="top", fontsize=4.95, color=OI_DARK)
 
 

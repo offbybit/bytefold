@@ -95,27 +95,7 @@ static inline void heap_sort_desc(HeapItem *h, int k) {
     }
 }
 
-/* Exact 4x2 zero-multiply bit-serial scorer on split-plane pointers (q0..q3 vs t_lsb, t_msb) */
-static inline int32_t biobit_score_4x2_split_inline(
-    const uint64_t *q0, const uint64_t *q1,
-    const uint64_t *q2, const uint64_t *q3,
-    const uint64_t *t_lsb, const uint64_t *t_msb,
-    int n_words) {
-    int32_t h0 = 0, h1 = 0, h2 = 0, h3 = 0, h4 = 0;
-    for (int w = 0; w < n_words; ++w) {
-        uint64_t ta = t_lsb[w], tb = t_msb[w];
-        uint64_t a0 = q0[w], a1 = q1[w], a2 = q2[w], a3 = q3[w];
-        h0 += __builtin_popcountll(a0 ^ ta);
-        h1 += __builtin_popcountll(a0 ^ tb) + __builtin_popcountll(a1 ^ ta);
-        h2 += __builtin_popcountll(a1 ^ tb) + __builtin_popcountll(a2 ^ ta);
-        h3 += __builtin_popcountll(a2 ^ tb) + __builtin_popcountll(a3 ^ ta);
-        h4 += __builtin_popcountll(a3 ^ tb);
-    }
-    int32_t dim = n_words << 6;
-    int32_t c_dim = (dim << 5) + (dim << 3) + (dim << 2) + dim;
-    int32_t weighted_hd = h0 + (h1 << 1) + (h2 << 2) + (h3 << 3) + (h4 << 4);
-    return c_dim - (weighted_hd << 1);
-}
+/* Uses single-source-of-truth biobit_score_4x2_split_inline() from biobit_core.h */
 
 /* Auditable Stage-1a + Stage-1b Zero-Extra-Byte MSB Cascade hot loop (ZERO malloc/float/mul) */
 __attribute__((noinline))

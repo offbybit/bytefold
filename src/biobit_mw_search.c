@@ -112,44 +112,10 @@ int32_t biobit_mw_pair_score(
     const int32_t *t_bias_base,
     int n_words) {
 
-    int32_t best = INT32_MIN;
-    const uint64_t *qp = q_win_base;
-
-    if (q_bits == 4 && db_bits == 2) {
-        for (int a = 0; a < q_wcount; ++a) {
-            const uint64_t *tp = t_win_base;
-            for (int b = 0; b < t_wcount; ++b) {
-                int32_t sc = biobit_score_4x2_inline(qp, tp, n_words);
-                if (t_bias_base) sc -= t_bias_base[b];
-                if (sc > best) best = sc;
-                tp += db_stride;
-            }
-            qp += q_stride;
-        }
-    } else if (q_bits == 2 && db_bits == 2) {
-        for (int a = 0; a < q_wcount; ++a) {
-            const uint64_t *tp = t_win_base;
-            for (int b = 0; b < t_wcount; ++b) {
-                int32_t sc = biobit_score_2x2_inline(qp, tp, n_words);
-                if (t_bias_base) sc -= t_bias_base[b];
-                if (sc > best) best = sc;
-                tp += db_stride;
-            }
-            qp += q_stride;
-        }
-    } else {
-        for (int a = 0; a < q_wcount; ++a) {
-            const uint64_t *tp = t_win_base;
-            for (int b = 0; b < t_wcount; ++b) {
-                int32_t sc = biobit_score_bitserial_inline(qp, q_bits, tp, db_bits, n_words);
-                if (t_bias_base) sc -= t_bias_base[b];
-                if (sc > best) best = sc;
-                tp += db_stride;
-            }
-            qp += q_stride;
-        }
-    }
-    return best;
+    return biobit_mw_pair_score_inline(
+        q_win_base, q_wcount, q_bits, q_stride,
+        t_win_base, t_wcount, db_bits, db_stride,
+        t_bias_base, n_words);
 }
 
 /*
@@ -229,9 +195,10 @@ int biobit_mw_search_one_query(
             }
         }
 
-        /* Advance t_ptr by tc * db_stride via loop (zero multiply!) */
+        /* Advance t_ptr by tc * db_stride without allowing -O3 loop-collapse into imul */
         for (int b = 0; b < tc; ++b) {
             t_ptr += db_stride;
+            __asm__ volatile("" : "+r"(t_ptr));
         }
         if (b_ptr) b_ptr += (size_t)tc;
     }

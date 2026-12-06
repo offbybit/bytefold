@@ -1,0 +1,136 @@
+\begin{table*}[htbp]
+\centering
+\caption{\textbf{Head-to-head ANN and vector-quantization baselines on identical 512-d rotated unit-sphere vectors (AMD Ryzen~7 PRO~5850U, 16 threads, FAISS~1.9.0).} Top: real SCOPe40 512-d vectors ($N=11{,}211$, 8,636 remote superfamily queries) comparing exact \texttt{float32}, scalar/product/IVF quantization, 1-bit binary/RaBitQ (Gao \& Long, SIGMOD~2024), HNSW, and compiled \ByteFold{} C99 ($4\times 2$ without and with 4-B Anchor-CSLS). Bottom: 1,000,000-vector 512-d clustered unit-sphere scaling benchmark measuring Recall@100/@500 against exact \texttt{float32} cosine, build time, single-query ($q=1$) and 100-query ($q=100$) latency, target-distribution training requirement, and projected 241.1M index memory footprint.}
+\label{tab:supp_ann}
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lrrcccccc@{}}
+\toprule
+\textbf{SCOPe40 512-d Method ($N=11{,}211$)} & \textbf{Bytes/vec} & \textbf{Build (s)} & \textbf{Needs Train?} & \textbf{0-Mul?} & \textbf{SF R@100} & \textbf{SF R@500} & \textbf{SF Sens@1stFP} & \textbf{Fold R@500} \\
+\midrule
+FAISS FlatIP (float32 exact) & 2048 & 0.01 & No & No & 46.75\% & 71.26\% & 17.84\% & 48.69\% \\
+FAISS SQ8 (8-bit scalar) & 512 & 0.01 & Yes & No & 46.73\% & 71.26\% & 17.84\% & 48.67\% \\
+FAISS SQ4 (4-bit scalar) & 256 & 0.02 & Yes & No & 46.52\% & 71.13\% & 17.74\% & 48.60\% \\
+FAISS PQ128x8 (128 B/vec) & 128 & 98.44 & Yes & No & 45.27\% & 70.17\% & 16.45\% & 47.76\% \\
+FAISS PQ256x4 FastScan (128 B) & 128 & 1.40 & Yes & No & 44.91\% & 70.03\% & 16.28\% & 47.67\% \\
+FAISS IVFPQFastScan (128B, np=16) & 128 & 2.04 & Yes & No & 44.44\% & 68.90\% & 16.22\% & 48.17\% \\
+FAISS BinaryFlat (1-bit, 64 B) & 64 & 0.00 & No & \textbf{Yes} & 40.27\% & 66.05\% & 11.97\% & 44.24\% \\
+RaBitQ 1-bit exact (68 B/vec) & 68 & 0.04 & No & No & 43.60\% & 68.91\% & 14.42\% & 46.59\% \\
+FAISS HNSWFlat (M=16, $\sim$2176 B) & 2176 & 0.40 & No & No & 46.69\% & 71.27\% & 17.82\% & 49.11\% \\
+\textbf{ByteFold C99 4x2 no-CSLS (128 B)} & 128 & 0.28 & No & \textbf{Yes} & 45.52\% & \textbf{70.61\%} & 16.68\% & 47.90\% \\
+\textbf{ByteFold C99 4x2+CSLS (132 B*)} & 132 & 0.28 & No & \textbf{Yes} & 51.79\% & \textbf{76.33\%} & 19.72\% & 53.05\% \\
+\bottomrule
+\multicolumn{9}{@{}l@{}}{\scriptsize $^*$128~B split two-bit vector + 4~B offline Anchor-CSLS bias (164~B total \texttt{.cbin}~v2 record including 32~B ID slot).}
+\end{tabular}
+\vspace{7pt}
+\begin{tabular}{@{}lrrccrrrrr@{}}
+\toprule
+\textbf{1,000,000-Vector 512-d Method (16T)} & \textbf{Bytes/vec} & \textbf{Proj.\ 241M (GiB)} & \textbf{Train?} & \textbf{0-Mul?} & \textbf{Build (s)} & \textbf{$q=1$ (ms)} & \textbf{$q=100$ (ms)} & \textbf{R@100 vs FP32} & \textbf{R@500 vs FP32} \\
+\midrule
+FAISS FlatIP (float32 exact) & 2048 & 459.8 & No & No & 0.35 & 136.06 & 6196.94 & 100.00\% & 100.00\% \\
+FAISS SQ8 (8-bit scalar) & 512 & 115.0 & Yes & No & 0.67 & 157.79 & 3728.59 & 99.01\% & 99.63\% \\
+FAISS SQ4 (4-bit scalar) & 256 & 57.5 & Yes & No & 0.55 & 187.97 & 4860.89 & 86.02\% & 93.54\% \\
+FAISS IVFPQFastScan (128B, np=16) & 136 & 30.5 & Yes & No & 65.02 & 0.42 & 6.76 & 71.50\% & 86.20\% \\
+FAISS IVFPQFastScan (128B, np=64) & 136 & 30.5 & Yes & No & 65.02 & 0.91 & 21.64 & 71.64\% & 86.09\% \\
+FAISS IVFPQ (64B, np=64) & 72 & 16.2 & Yes & No & 77.46 & 3.00 & 70.14 & 50.41\% & 75.51\% \\
+FAISS BinaryFlat (1-bit, 64 B) & 64 & 14.4 & No & \textbf{Yes} & 1.87 & 79.76 & 167.72 & 33.57\% & 43.07\% \\
+RaBitQ 1-bit exact (68 B/vec) & 68 & 15.3 & No & No & 13.46 & 94.39 & 3069.83 & 51.34\% & 68.96\% \\
+hnswlib HNSWFlat (M=16, $\sim$2180 B) & 2180 & 489.4 & No & No & 177.78 & 1.41 & 34.36 & 85.00\% & 83.79\% \\
+\textbf{ByteFold C99 4x2 exact (C=0, 128B)} & 128 & 28.7 & No & \textbf{Yes} & 9.17 & 28.05 & 666.42 & 70.52\% & 85.04\% \\
+\textbf{ByteFold C99 4x2 cas (C=40k, 128B)} & 128 & 28.7 & No & \textbf{Yes} & 9.17 & 20.32 & 297.56 & 70.09\% & 83.03\% \\
+\textbf{ByteFold C99 --low-mem (C=40k)} & 128 & 28.7 & No & \textbf{Yes} & 9.17 & 19.65 & 352.92 & 70.09\% & 83.03\% \\
+\bottomrule
+\multicolumn{10}{@{}p{0.96\textwidth}@{}}{{\scriptsize \texttt{IVFPQFastScan} achieves low in-RAM latency via trained inverted lists (65.0~s target k-means/PQ training), whereas \ByteFold{} prioritizes zero-retraining, deterministic, sequential disk-streamable 8~GiB full-archive scanning; both techniques are architecturally orthogonal.}}
+\end{tabular}
+\end{table*}
+\clearpage
+\begin{table*}[htbp]
+\centering
+\caption{\textbf{Unified SCOPe40 benchmark (Stage-1, two-stage end-to-end \texttt{structurealign}, and ESM-2 650M 20$\times$ compression) and real multi-domain RCSB PDB sliding-window evaluation.} Top: SCOPe40 ($N=11{,}211$, 8,636 remote superfamily queries) directly contrasting \Foldseek{} (\texttt{mode0} and \texttt{mode1}), ESM-2 650M (2,560-B FP16 vs.\ 128-B \ByteFold{} C99 compression), and \ByteFold{} 128-B $4\times 2$ (both naked Stage-1 and two-stage end-to-end into \texttt{foldseek structurealign}; source: \texttt{baseline\_foldseek.csv}, \texttt{phase4\_audits.csv}, \texttt{phase5\_missing\_baselines.csv}, \texttt{phase6\_esm2\_baseline.csv}). Bottom: 1,000 single-domain SCOPe40 queries searched against 1,595 full-length multi-domain RCSB PDB chains (mean 411.5~aa; source: \texttt{phase5\_multidomain\_pdb.csv}), demonstrating that multi-window \ByteFold{} (\texttt{bytefold\_mw\_search}) closes the multi-domain pooling gap within 0.48~pp of \Foldseek{} \texttt{mode1}.}
+\label{tab:supp_scope40_e2e}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{SCOPe40 Regime / Method} & \textbf{Footprint} & \textbf{Max RSS (MB)} & \textbf{Fam R@500} & \textbf{SF R@500} & \textbf{SF Sens@1stFP} & \textbf{Fold R@500} & \textbf{Notes} \\
+\midrule
+Stage-1: Foldseek \texttt{prefilter mode0} & Inverted $k$-mer & 933.9 & 88.21\% & 68.23\% & 22.13\% & 36.87\% & Default $k$-mer prefilter \\
+Stage-1: Foldseek \texttt{prefilter mode1} & Ungapped 3Di & 63.8 & 91.01\% & 69.84\% & 22.40\% & 39.83\% & Higher SCOPe40 prefilter recall \\
+Stage-1: ESM-2 650M FP16 (raw) & 2,560 B/prot & 217.0 & 67.55\% & 41.92\% & 12.16\% & 16.04\% & Dense pLM (T4 GPU encode 241.5 s) \\
+Stage-1: ESM-2 650M FP16 + CSLS & 2,560 B/prot & 217.0 & 70.56\% & 44.45\% & 13.61\% & 17.11\% & Dense pLM + CSLS upper bound \\
+\textbf{Stage-1: ESM-2 $\to$ ByteFold C99 128B} & \textbf{128 B} (20$\times$) & \textbf{6.12} & 69.80\% & 44.33\% & 13.12\% & 17.16\% & \textbf{$-$0.12 pp vs FP16+CSLS; 35.5$\times$ less RAM} \\
+\textbf{Stage-1: ByteFold C99 128B (AA+3Di)} & \textbf{128 B} + 4 B & 6.00 & 93.20\% & 76.56\% & 19.88\% & 53.22\% & \textbf{+6.72 pp SF R@500 vs FS mode1} \\
+\midrule
+E2E: Foldseek \texttt{mode0} $\to$ \texttt{structurealign} & Full DB & 125.8 & 87.52\% & 65.91\% & \textbf{51.83\%} & 31.51\% & Default 2-stage Foldseek \\
+E2E: Foldseek \texttt{mode1} $\to$ \texttt{structurealign} & Full DB & 118.7 & 89.81\% & 66.98\% & \textbf{52.21\%} & 32.82\% & Ungapped 2-stage Foldseek \\
+\textbf{E2E: ByteFold 128B $\to$ \texttt{structurealign}} & \textbf{128 B S1} & 123.9 & 90.74\% & 70.32\% & \textbf{54.53\%} & 39.34\% & \textbf{+2.32 to +2.70 pp SF Sens@1stFP} \\
+\bottomrule
+\end{tabular}
+\vspace{7pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\textbf{Multi-Domain RCSB PDB ($N_{\text{db}}=1{,}595$, mean 411.5~aa)} & \textbf{Avg Wins} & \textbf{Avg Bytes} & \textbf{Wall (s)} & \textbf{RSS (MB)} & \textbf{SF R@100} & \textbf{SF R@500} & \textbf{SF Sens@1stFP} & \textbf{Fold R@500} \\
+\midrule
+foldseek\_prefilter\_mode1 & full\_seq & full\_3di & 6.10 & 34.77 & 60.70\% & 88.10\% & 15.34\% & 75.43\% \\
+biobit\_global\_128B\_4x2 & 1.00 & 128.0 & 0.33 & 2.00 & 49.29\% & 80.80\% & 10.09\% & 74.84\% \\
+biobit\_mw\_W128\_max4 & 4.00 & 512.0 & 0.42 & 2.62 & 56.27\% & 87.18\% & 10.69\% & 77.46\% \\
+biobit\_mw\_W128\_max6 & 5.48 & 701.9 & 0.51 & 3.00 & 56.76\% & 87.49\% & 10.44\% & 76.14\% \\
+\textbf{biobit\_mw\_W160\_max6} & 4.94 & 632.9 & 0.49 & 3.00 & 56.38\% & 87.62\% & 11.56\% & 78.40\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\clearpage
+\begin{table*}[htbp]
+\centering
+\caption{\textbf{Cross-domain generalization of the unmodified pure-C99 zero-multiplication binary (\texttt{bytefold\_cascade\_search}) to non-protein scientific modalities and audit of the five 241.1M-only dark-proteome queries.} Top: biomedical literature retrieval on \texttt{BeIR/NFCorpus} (3,633 PubMed abstracts, 323 queries) and scientific claim verification on \texttt{BeIR/SciFact} (5,183 abstracts, 300 queries) using dense \texttt{BAAI/bge-small-en-v1.5} embeddings rotated to 512-d. Middle: cheminformatics ligand-based virtual screening on \texttt{MoleculeNet/HIV} (41,127 drug-like small molecules, 1,443 active queries, 512-d SMILES SVD). Bottom: all five additional twilight-zone dark proteins recovered by \ByteFold{}'s 241.1M scan that lacked twilight-zone hits in \Foldseek{} \texttt{-s 7.5} on 66.7M AFDB50 (two of which had zero \Foldseek{} hits even at $\mathrm{alnTM}\ge 0.50$).}
+\label{tab:supp_cross_domain}
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+\textbf{Biomedical IR Benchmark} & \textbf{Method} & \textbf{Bytes/vec} & \textbf{nDCG@10} & \textbf{MRR@10} & \textbf{Recall@100} & \textbf{Hub Gini} & \textbf{Max Hub} & \textbf{Unique Docs} \\
+\midrule
+BeIR/NFCorpus (3,633) & Exact float32 cosine & 2048 & 34.52\% & 53.30\% & 29.67\% & 0.3836 & 57 & 3,541 \\
+BeIR/NFCorpus (3,633) & FAISS SQ4 (4-bit) & 256 & 34.22\% & 52.26\% & 30.21\% & 0.3930 & 54 & 3,544 \\
+BeIR/NFCorpus (3,633) & FAISS PQ128x8 (128 B) & 128 & 33.60\% & 52.79\% & 29.59\% & 0.4173 & 61 & 3,522 \\
+BeIR/NFCorpus (3,633) & FAISS BinaryFlat (1-bit, 64B) & 64 & 28.63\% & 48.39\% & 24.96\% & 0.4340 & 71 & 3,512 \\
+BeIR/NFCorpus (3,633) & RaBitQ 1-bit exact (68 B) & 68 & 30.86\% & 50.57\% & 27.35\% & 0.4517 & 100 & 3,488 \\
+BeIR/NFCorpus (3,633) & \textbf{ByteFold C99 4x2 (128 B)} & 128 & 32.51\% & 51.74\% & \textbf{28.48\%} & 0.4663 & 83 & 3,461 \\
+BeIR/NFCorpus (3,633) & \textbf{ByteFold C99 4x2+CSLS (132 B)} & 132 & 32.09\% & 50.89\% & \textbf{30.34\%} & 0.4412 & 76 & 3,516 \\
+\midrule
+BeIR/SciFact (5,183) & Exact float32 cosine & 2048 & 70.05\% & 66.69\% & 95.00\% & 0.3672 & 37 & 4,945 \\
+BeIR/SciFact (5,183) & FAISS SQ4 (4-bit) & 256 & 69.55\% & 66.38\% & 94.50\% & 0.3739 & 46 & 4,944 \\
+BeIR/SciFact (5,183) & FAISS PQ128x8 (128 B) & 128 & 68.67\% & 65.54\% & 94.17\% & 0.3979 & 48 & 4,869 \\
+BeIR/SciFact (5,183) & FAISS BinaryFlat (1-bit, 64B) & 64 & 58.49\% & 55.60\% & 87.89\% & 0.4117 & 50 & 4,826 \\
+BeIR/SciFact (5,183) & RaBitQ 1-bit exact (68 B) & 68 & 61.62\% & 58.28\% & 91.00\% & 0.4265 & 57 & 4,798 \\
+BeIR/SciFact (5,183) & \textbf{ByteFold C99 4x2 (128 B)} & 128 & 66.33\% & 63.11\% & \textbf{92.60\%} & 0.4463 & 51 & 4,744 \\
+BeIR/SciFact (5,183) & \textbf{ByteFold C99 4x2+CSLS (132 B)} & 132 & 65.32\% & 62.30\% & \textbf{93.00\%} & 0.3716 & 41 & 4,944 \\
+\bottomrule
+\end{tabular}
+\vspace{7pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Cheminformatics: MoleculeNet/HIV (41,127 molecules, 1,443 active queries)} & \textbf{Bytes/vec} & \textbf{Hit@10} & \textbf{Prec.@10} & \textbf{EF@1\%} & \textbf{Hub Gini} & \textbf{Max Hub} & \textbf{Unique Mols} \\
+\midrule
+Exact float32 cosine & 2048 & 69.72\% & 32.96\% & 3.17$\times$ & 0.5581 & 164 & 30,989 \\
+FAISS SQ4 (4-bit) & 256 & 69.37\% & 32.90\% & 3.16$\times$ & 0.5587 & 167 & 30,969 \\
+FAISS PQ128x8 (128 B) & 128 & 69.16\% & 32.78\% & 3.18$\times$ & 0.5617 & 169 & 30,613 \\
+FAISS BinaryFlat (1-bit, 64B) & 64 & 69.99\% & 32.49\% & 3.09$\times$ & 0.5503 & 152 & 31,607 \\
+RaBitQ 1-bit exact (68 B) & 68 & 69.23\% & 32.90\% & 3.15$\times$ & 0.5568 & 160 & 31,030 \\
+\textbf{ByteFold C99 4x2 (128 B)} & 128 & \textbf{69.58\%} & 32.68\% & 3.16$\times$ & 0.5590 & 165 & 30,950 \\
+\textbf{ByteFold C99 4x2+CSLS (132 B)} & 132 & \textbf{69.78\%} & 32.96\% & 2.96$\times$ & 0.5382 & 131 & 32,628 \\
+\bottomrule
+\end{tabular}
+\vspace{7pt}
+\begin{tabular}{@{}llrrrrrrl@{}}
+\toprule
+\textbf{241.1M-Only Dark Query} & \textbf{Best 241.1M Target} & \textbf{alnTM} & \textbf{qTM} & \textbf{tTM} & \textbf{fident} & \textbf{lDDT} & \textbf{AlnLen} & \textbf{In FS \texttt{-s 7.5} 66.7M ($\mathrm{alnTM}\ge 0.50$)?} \\
+\midrule
+\texttt{A0A023PZI1} & \texttt{L2GUY9} & 0.627 & 0.512 & 0.546 & 15.0\% & 0.824 & 93 & \textbf{No (0 hits at $\ge 0.50$)} \\
+\texttt{O30189} & \texttt{A0A915P7V1} & 0.678 & 0.567 & 0.668 & 12.6\% & 0.858 & 119 & \textbf{No (0 hits at $\ge 0.50$)} \\
+\texttt{O31839} & \texttt{A0A1B9B245} & 0.634 & 0.521 & 0.574 & 18.4\% & 0.590 & 152 & Yes (non-twilight) \\
+\texttt{O83495} & \texttt{A0A933FDK5} & 0.706 & 0.673 & 0.694 & 18.2\% & 0.712 & 280 & Yes (non-twilight) \\
+\texttt{Q54K37} & \texttt{D3BUV3} & 0.622 & 0.594 & 0.620 & 19.6\% & 0.580 & 610 & Yes (non-twilight) \\
+\bottomrule
+\end{tabular}
+\end{table*}

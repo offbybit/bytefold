@@ -22,7 +22,7 @@ import sys
 from collections import Counter, defaultdict
 from typing import Any, Dict, Iterable, List, Sequence, Set, Tuple
 
-AF_ID_RE = re.compile(r"^AF-([A-Za-z0-9]+)-F\d+")
+AF_ID_RE = re.compile(r"^AF-([A-Za-z0-9]+)(?:-\d+)?-F\d+")
 
 
 def extract_acc(raw_id: str) -> str:

@@ -79,14 +79,16 @@ $(BIN_DIR)/test_biobit_mw_diff: $(TST_DIR)/test_biobit_mw_diff.c $(SRC_DIR)/biob
 $(BIN_DIR)/test_biobit_cascade_diff: $(TST_DIR)/test_biobit_cascade_diff.c $(SRC_DIR)/biobit_core.h | $(BIN_DIR)
 	$(CC) $(CFLAGS_ASAN) $< -o $@
 
-test: $(TESTS)
-	@echo "=== [1/4] Core Bit-Serial Differential Tests (ASan + UBSan) ==="
+test: all $(TESTS)
+	@echo "=== [1/5] Core Bit-Serial Differential Tests (ASan + UBSan) ==="
 	./$(BIN_DIR)/test_biobit_diff
-	@echo "=== [2/4] Multi-Window Differential Tests (ASan + UBSan) ==="
+	@echo "=== [2/5] Multi-Window Differential Tests (ASan + UBSan) ==="
 	./$(BIN_DIR)/test_biobit_mw_diff
-	@echo "=== [3/4] MSB Cascade Differential Tests (ASan + UBSan) ==="
+	@echo "=== [3/5] MSB Cascade Differential Tests (ASan + UBSan) ==="
 	./$(BIN_DIR)/test_biobit_cascade_diff
-	@echo "=== [4/4] Frozen Evaluator Unit Tests ==="
+	@echo "=== [4/5] Compiled Binary vs. Exact Scalar Oracle (default, --low-mem, --disable-csls) ==="
+	$(PYTHON) $(TST_DIR)/test_binary_e2e_oracle.py
+	@echo "=== [5/5] Frozen Evaluator Unit Tests ==="
 	$(PYTHON) $(SCR_DIR)/eval_prefilter.py --run-tests
 	@echo "[ALL TESTS PASSED]"
 
@@ -96,6 +98,7 @@ test_scale: all $(ASAN_SCALE_BINS)
 
 audit: $(BIN_DIR)/bytefold_search $(BIN_DIR)/bytefold_mw_search $(BIN_DIR)/bytefold_cascade_search
 	@echo "=== ISA Zero-Multiplication Disassembly Audit (objdump -d) ==="
+	$(SCR_DIR)/audit_isa.sh --self-test
 	$(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_search biobit_score_1x1
 	$(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_search biobit_score_2x2
 	$(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_search biobit_score_4x2

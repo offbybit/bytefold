@@ -125,9 +125,9 @@ def make_figure2(unpacked: Path, supp5: Path, out_dir: Path) -> None:
     sp54 = b54_s[0]["wall_ms_per_query"] / b54_s[-1]["wall_ms_per_query"]
     sp214 = b214_s[0]["wall_ms_per_query"] / b214_s[-1]["wall_ms_per_query"]
 
-    ax.plot(t54, gp54, "-o", color=OI["blue"], label=f"AFDB50 ({n54_m:.1f}M, {sp54:.1f}×)", zorder=4)
+    ax.plot(t54, gp54, "-o", color=OI["blue"], label=f"AFDB50 ({n54_m:.1f}M)", zorder=4)
     ax.plot(t214, gp214, "--s", color=OI["vermilion"], markerfacecolor="white", markeredgewidth=1.3,
-            label=f"Full AFDB ({n214_m:.1f}M, {sp214:.1f}×)", zorder=5)
+            label=f"Full AFDB ({n214_m:.1f}M)", zorder=5)
 
     ax.set_xscale("log", base=2)
     ax.set_xticks([1, 4, 8, 16, 32, 64])
@@ -136,13 +136,13 @@ def make_figure2(unpacked: Path, supp5: Path, out_dir: Path) -> None:
     ax.set_ylim(0, max(gp54[-1], gp214[-1]) * 1.24)
     ax.set_xlabel("Threads (32 cores / 64 vCPUs)")
     ax.set_ylabel("Effective scan throughput\n(G-proteins / s)")
-    ax.set_title("Cross-scale strong scaling", pad=8)
+    ax.set_title("Cross-scale throughput scaling", pad=8)
 
     ax.annotate(
-        f"q=1,000 warm (64T)\n{gp54[-1]:.2f} vs {gp214[-1]:.2f} G-prot/s\n{retention:.1f}% ret. ({n214_m/n54_m:.2f}× DB)",
+        f"q=1,000 warm (64T)\n{gp54[-1]:.2f} vs {gp214[-1]:.2f} G-prot/s\n{retention:.1f}% ret. ({n214_m/n54_m:.2f}× DB)\nFixed q=100: 11.6× (1→64T)",
         xy=(64, gp214[-1]),
-        xytext=(0.88, 2.38),
-        fontsize=5.35,
+        xytext=(0.88, 2.34),
+        fontsize=5.05,
         ha="left",
         va="center",
         bbox=dict(boxstyle="round,pad=0.22", fc="#F7FBFF", ec=OI["blue"], lw=0.6),
@@ -172,7 +172,7 @@ def make_figure2(unpacked: Path, supp5: Path, out_dir: Path) -> None:
         ("FS75", pmap["foldseek_fast_s7.5"]["wall_s"], pmap["foldseek_fast_s7.5"]["peak_rss_mb"] / 1024.0,
          OI["orange"], "s", False, "FS -s 7.5 (194G)", (-6, -11), "right"),
         ("FS0", pmap["foldseek_alntype0_3di_only"]["wall_s"], pmap["foldseek_alntype0_3di_only"]["peak_rss_mb"] / 1024.0,
-         OI["purple"], "^", False, "FS 3Di-only", (-3, 10), "center"),
+         OI["purple"], "^", False, "FS 3Di-only", (0, -11), "center"),
         ("AA", pmap["aa_only_sequence_s7.5"]["wall_s"], pmap["aa_only_sequence_s7.5"]["peak_rss_mb"] / 1024.0,
          OI["grey"], "v", False, f"AA-only ({pmap['aa_only_sequence_s7.5']['peak_rss_mb']/1024:.0f}G)", (-7, -4), "right"),
         ("FS40", fs_s40["wall_s"], fs_s40["peak_rss_gib"],
@@ -209,35 +209,36 @@ def make_figure2(unpacked: Path, supp5: Path, out_dir: Path) -> None:
     ax.set_ylabel("Peak RSS (GiB)")
     ax.set_title("66.7M Pareto & matched Hit@500", pad=8)
 
-    e2e_95 = fs54["foldseek_total_wall_s"] / fs54["bytefold_e2e_wall_s"]
+    e2e_95_search = pmap["foldseek_default_s9.5"]["wall_s"] / fs54["bytefold_e2e_wall_s"]
     e2e_lm = fs_both["wall_s"] / fs54["bytefold_e2e_wall_s"]
     e2e_55 = fs_s55["wall_s"] / fs54["bytefold_e2e_wall_s"]
     ax.text(
         0.025, 0.97,
-        f"ByteFold E2E ({fs54['bytefold_e2e_wall_s']:.1f}s):\n"
-        f"• {e2e_95:.1f}× vs FS -s 9.5\n"
+        f"ByteFold warm S1+S2 ({fs54['bytefold_e2e_wall_s']:.1f}s):\n"
+        f"• {e2e_95_search:.1f}× vs FS -s 9.5 search\n"
         f"• {e2e_lm:.1f}× vs FS low-mem\n"
         f"• {e2e_55:.1f}× vs FS -s 5.5",
         transform=ax.transAxes,
-        fontsize=4.65,
+        fontsize=4.55,
         va="top",
         ha="left",
         bbox=dict(boxstyle="round,pad=0.20", fc="#F5FBF8", ec=OI["green"], lw=0.6),
     )
 
     # ------------------------------------------------------------------
-    # Panel (c): 241.1M Memory-wall showdown (with Stage 5 low-mem + true E2E cgroup)
+    # Panel (c): 241.1M Memory-wall showdown (100% JSON-archived RSS)
     # ------------------------------------------------------------------
     ax = ax_c
     style_ax(ax, "x")
     add_panel_label(ax, "c", x=-0.30, y=1.10)
 
     cbin_gib = db214["cbin_bytes"] / (1024.0 ** 3)
+    fs_214_pm1 = fs_lm214["pmode1"]
     fs_214_both = fs_lm214["sort0_pmode1"]
 
     labels = [
         "Foldseek -s 9.5\n(10q, default)",
-        "Foldseek pmode1\n(10q, live RSS)",
+        "Foldseek pmode1\n(10q, prefilter-mode 1)",
         "Foldseek split\n(10q, 128G / 64G)",
         "Foldseek low-mem\n(10q, sort0+pm1)",
         "ByteFold default\n(1,000q, warm)",
@@ -247,7 +248,7 @@ def make_figure2(unpacked: Path, supp5: Path, out_dir: Path) -> None:
     ]
     rss_vals = [
         fs_wall["peak_rss_mb"] / 1024.0,
-        413.5,  # Live observed RSS during structurealign before 1,800s timeout (exit 124)
+        fs_214_pm1["peak_rss_gib"],
         128.0,
         fs_214_both["peak_rss_gib"],
         lm214["default_peak_rss_mb"] / 1024.0,
@@ -262,13 +263,13 @@ def make_figure2(unpacked: Path, supp5: Path, out_dir: Path) -> None:
     ]
     notes = [
         f"{rss_vals[0]:.0f}G | TIMEOUT (1,800s)",
-        "413.5G | TIMEOUT (1,800s)",
+        f"{rss_vals[1]:.1f}G | TIMEOUT (1,800s)",
         "128G/64G | TIMEOUT (1,800s)",
         f"{rss_vals[3]:.1f}G | {fs_214_both['wall_s']:.0f}s (low rec.)",
         f"{rss_vals[4]:.1f}G | 79 ms/q",
         f"{rss_vals[5]:.1f}G | exact SHA-256",
-        f"{rss_vals[6]:.1f}G | 0-OOM (S1+S2)",
-        f"{rss_vals[7]:.2f}G | 0-OOM, Swap=0",
+        f"{rss_vals[6]:.1f}G | rc=0 (S1+S2)",
+        f"{rss_vals[7]:.2f}G | rc=0, Swap=0",
     ]
 
     y = np.arange(len(labels))
@@ -283,7 +284,7 @@ def make_figure2(unpacked: Path, supp5: Path, out_dir: Path) -> None:
             zorder=3,
         )
         ax.text(
-            val + 6.0, yi, note,
+            val + 3.5, yi, note,
             va="center", ha="left", fontsize=5.15,
             color="#9E2A00" if to else "#1A1A1A",
             fontweight="bold" if (yi == 7 or to) else "normal",
@@ -293,7 +294,7 @@ def make_figure2(unpacked: Path, supp5: Path, out_dir: Path) -> None:
 
     ax.axvline(cbin_gib, color="#333333", linestyle=":", linewidth=0.95, zorder=4)
     ax.text(
-        cbin_gib + 8.0, 7.82, f".cbin ({cbin_gib:.1f} GiB)",
+        cbin_gib + 4.0, 7.82, f".cbin ({cbin_gib:.1f} GiB)",
         fontsize=5.0, color="#333333", va="center", ha="left",
         bbox=dict(fc="white", ec="none", pad=0.3),
     )
@@ -301,8 +302,8 @@ def make_figure2(unpacked: Path, supp5: Path, out_dir: Path) -> None:
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=5.4)
     ax.set_ylim(8.30, -0.65)
-    ax.set_xlim(0, 800)
-    ax.set_xticks([0, 200, 400, 600])
+    ax.set_xlim(0, 345)
+    ax.set_xticks([0, 50, 100, 150, 200])
     ax.set_xlabel("Peak RSS / Memory cap (GiB)")
     ax.set_title("241.1M memory-wall showdown", pad=8)
 

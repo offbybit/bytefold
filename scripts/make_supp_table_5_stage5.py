@@ -99,19 +99,14 @@ def main() -> None:
     lines.append(r"\midrule")
     for r in fs_lm214:
         flag = r["flags"].replace("_", r"\_")
-        if r["status"] == "timeout":
-            rss_str = f"{r['peak_rss_gib']:.2f} (413.5$^*$)"
-            st_str = r"\textbf{TIMEOUT}"
-        else:
-            rss_str = f"{r['peak_rss_gib']:.2f}"
-            st_str = "OK"
+        rss_str = f"{r['peak_rss_gib']:.2f}"
+        st_str = r"\textbf{TIMEOUT}" if r["status"] == "timeout" else "OK"
         lines.append(
             f"Full AFDB (10) & \\texttt{{{flag}}} & {r['wall_s']:.2f} & --- & {rss_str} & --- & --- & --- & --- & {st_str} \\\\"
         )
     lines.append(r"\bottomrule")
     lines.append(
-        r"\multicolumn{10}{@{}l@{}}{\scriptsize $^*$On 241.1M \texttt{--prefilter-mode 1}, "
-        r"\texttt{ungappedprefilter} finished at 82.54~GiB RSS, then \texttt{structurealign} climbed to 413.5~GiB live RSS before 1,800~s timeout (exit 124).}"
+        r"\multicolumn{10}{@{}p{0.96\textwidth}@{}}{{\scriptsize All RSS values are read directly from archived \texttt{/usr/bin/time -v} JSON logs; on 241.1M \texttt{--prefilter-mode 1}, \texttt{ungappedprefilter} finished before hitting the 1,800~s timeout (exit 124, logged peak RSS 82.54~GiB).}}"
     )
     lines.append(r"\end{tabular}")
 
@@ -121,7 +116,7 @@ def main() -> None:
     lines.append(
         r"\textbf{True E2E cgroup (\texttt{Swap=0})} & \textbf{Cap} & \textbf{Max RSS (GiB)} & "
         r"\textbf{S1 Wall (s)} & \textbf{S1 RSS} & \textbf{subdb Wall (s)} & \textbf{subdb RSS} & "
-        r"\textbf{S2 Wall (s)} & \textbf{S2 RSS} & \textbf{Aligned / OOM} \\"
+        r"\textbf{S2 Wall (s)} & \textbf{S2 RSS} & \textbf{Aligned / Exit} \\"
     )
     lines.append(r"\midrule")
     for r in e2e_cg:
@@ -129,13 +124,17 @@ def main() -> None:
         s1 = r["stage1_bytefold_lowmem"]
         sb = r["stage_createsubdb_map"]
         s2 = r["stage2_structurealign"]
-        status = f"{r['n_verified_alignments']:,} / 0-OOM" if r["e2e_ok"] else "OOM"
+        all_rc0 = (s1["rc"] == 0 and sb["rc"] == 0 and s2["rc"] == 0)
+        status = f"{r['n_verified_alignments']:,} / \\texttt{{rc=0}}" if all_rc0 else "FAIL"
         lines.append(
             f"{ds_lbl} & \\textbf{{{r['memory_cap']}}} & \\textbf{{{r['e2e_max_rss_gib']:.2f}}} & "
             f"{s1['wall_s']:.1f} & {s1['peak_rss_gib']:.2f} & {sb['wall_s']:.1f} & {sb['peak_rss_gib']:.2f} & "
             f"{s2['wall_s']:.2f} & {s2['peak_rss_gib']:.2f} & {status} \\\\"
         )
     lines.append(r"\bottomrule")
+    lines.append(
+        r"\multicolumn{10}{@{}p{0.96\textwidth}@{}}{{\scriptsize All 12 cgroup subprocesses exited cleanly (\texttt{rc=0}; no exit-137 OOM termination) with identical alignment counts across \texttt{8G} and \texttt{16G}; Stage-1 \texttt{--low-mem} SHA-256 parity was verified separately on 1,000-query runs (Supplementary Table~2).}}"
+    )
     lines.append(r"\end{tabular}")
     lines.append(r"\end{table*}")
 
