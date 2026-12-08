@@ -90,30 +90,30 @@ def draw_panel_a(ax):
     # Outer module card
     add_box(ax, 0.02, 0.04, 9.96, 3.06, "white", "#D8DEE4", lw=0.75, rad=0.08, zorder=0)
     ax.text(0.16, 2.94, "a", fontsize=10.0, fontweight="bold", color="black", va="top")
-    ax.text(0.42, 2.92, "Bimodal Protein Encoding & Exact 164.0 B/item .cbin v2 Planar Layout",
-            fontsize=8.0, fontweight="bold", color=OI_DARK, va="top")
+    ax.text(0.42, 2.92, "Modality-Agnostic S^(D-1) Encoding & Exact 164.0 B/item .cbin v2 Planar Layout",
+            fontsize=7.75, fontweight="bold", color=OI_DARK, va="top")
 
-    # --- Block 1: Bimodal Input (AA + 3Di) ---
+    # --- Block 1: Modality-Agnostic Scientific Vectors ---
     add_box(ax, 0.22, 0.55, 1.85, 1.98, OI_BG, OI_BLUE, lw=0.95, rad=0.07)
-    ax.text(1.145, 2.34, "Bimodal Protein Input", ha="center", va="top",
-            fontsize=6.7, fontweight="bold", color=OI_BLUE)
+    ax.text(1.145, 2.34, "Unit-Sphere Vectors", ha="center", va="top",
+            fontsize=6.6, fontweight="bold", color=OI_BLUE)
 
-    # AA strip
+    # AA+3Di strip
     add_box(ax, 0.34, 1.66, 1.61, 0.44, OI_BLUE_LT, OI_BLUE, lw=0.65, rad=0.05)
-    ax.text(1.145, 1.96, "Amino Acid (AA)", ha="center", va="center",
-            fontsize=5.9, fontweight="bold", color=OI_DARK)
-    ax.text(1.145, 1.77, "M K V L I G ... R P", ha="center", va="center",
-            fontsize=5.5, family="monospace", color=OI_BLUE)
+    ax.text(1.145, 1.96, "Proteins (3Di+AA / ESM-2)", ha="center", va="center",
+            fontsize=5.55, fontweight="bold", color=OI_DARK)
+    ax.text(1.145, 1.77, "512-d / 1,280-d on S^(D-1)", ha="center", va="center",
+            fontsize=5.2, family="monospace", color=OI_BLUE)
 
-    # 3Di strip
+    # Text + Mol strip
     add_box(ax, 0.34, 1.08, 1.61, 0.44, OI_VERM_LT, OI_VERM, lw=0.65, rad=0.05)
-    ax.text(1.145, 1.38, "3D Structural (3Di)", ha="center", va="center",
-            fontsize=5.9, fontweight="bold", color=OI_DARK)
-    ax.text(1.145, 1.19, "d p v v q c ... l f", ha="center", va="center",
-            fontsize=5.5, family="monospace", color=OI_VERM)
+    ax.text(1.145, 1.38, "Literature & Molecules", ha="center", va="center",
+            fontsize=5.55, fontweight="bold", color=OI_DARK)
+    ax.text(1.145, 1.19, "BGE-M3 1024-d · SMILES", ha="center", va="center",
+            fontsize=5.2, family="monospace", color=OI_VERM)
 
-    ax.text(1.145, 0.80, "20-letter AA + 20-letter 3Di\ncompositional & k-mer features",
-            ha="center", va="center", fontsize=5.35, color=OI_SLATE, linespacing=1.2)
+    ax.text(1.145, 0.80, "Haar orthogonal rotation Q\nGaussianizes coords (Prop. 1)",
+            ha="center", va="center", fontsize=5.3, color=OI_SLATE, linespacing=1.2)
 
     add_arrow(ax, 2.09, 1.54, 2.48, 1.54, color=OI_DARK, lw=1.25)
 
@@ -125,11 +125,11 @@ def draw_panel_a(ax):
             fontsize=5.8, family="monospace", fontweight="bold", color=OI_DARK,
             bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor=OI_GREEN, lw=0.55))
     ax.text(3.575, 1.53,
-            "• D = 512 dim, 2-bit split-plane\n"
-            "• Trained once on 11,211 SCOPe40\n"
-            "• Zero retraining to 241.1M AFDB\n"
+            "• 4×2 split-plane (Prop. 1 RMSE 0.0171)\n"
+            "• Zero target training (0.00 s train)\n"
+            "• Frozen 1,024-anchor CSLS (Prop. 2)\n"
             "• Streaming pwrite() (0% skip)",
-            ha="center", va="center", fontsize=5.45, color=OI_DARK, linespacing=1.35)
+            ha="center", va="center", fontsize=5.35, color=OI_DARK, linespacing=1.35)
 
     # Bottom pill inside Block 2
     add_box(ax, 2.66, 0.67, 1.83, 0.30, "white", OI_GREEN, lw=0.6, rad=0.05)
@@ -202,8 +202,8 @@ def draw_panel_b(ax):
     add_box(ax, 3.68, 3.84, 2.34, 0.44, OI_GREEN_LT, OI_GREEN, lw=0.90, rad=0.06, zorder=3)
     ax.text(4.85, 4.13, "Zero-Multiply Online Scoring", ha="center", va="center",
             fontsize=5.65, fontweight="bold", color="#065F46", zorder=4)
-    ax.text(4.85, 3.95, "9/9 symbols · 0 MUL/FMUL · 81 static VPOPCNT", ha="center", va="center",
-            fontsize=4.75, color=OI_DARK, zorder=4)
+    ax.text(4.85, 3.95, "9/9 syms · MUL=0, FP=0, DIV=0 · 81 AVX-512 / 27 AVX2", ha="center", va="center",
+            fontsize=4.55, color=OI_DARK, zorder=4)
 
     # Vertical 4-stage flow with clean side badges
     # Stage 0: Zero-copy mmap
@@ -215,10 +215,10 @@ def draw_panel_b(ax):
 
     # Right metric pill for Stage 0
     add_box(ax, 3.68, 3.16, 2.34, 0.60, "white", OI_BORDER, lw=0.65, rad=0.06)
-    ax.text(4.85, 3.55, "11.6× fixed-q / 26.8× batch (64 vCPUs)", ha="center", va="center",
+    ax.text(4.85, 3.55, "11.6× strong scaling (32C/64T)", ha="center", va="center",
             fontsize=5.45, fontweight="bold", color=OI_BLUE)
-    ax.text(4.85, 3.33, "3.05 G-prot/s (1,000q warm · 99.3% ret.)", ha="center", va="center",
-            fontsize=4.95, color=OI_SLATE)
+    ax.text(4.85, 3.33, "3.05 G-prot/s (q=1,000 warm · 99.3% ret.)", ha="center", va="center",
+            fontsize=4.90, color=OI_SLATE)
 
     add_arrow(ax, 1.84, 3.15, 1.84, 2.86, color=OI_DARK, lw=1.15)
 

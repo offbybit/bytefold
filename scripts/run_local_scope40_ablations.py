@@ -28,10 +28,10 @@ import numpy as np
 from scipy import sparse
 
 # Read-only reference to frozen SCOPe40 data & feature builders
-sys.path.insert(0, "/home/liujie/workspace/biobit/exp01_3di/src")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import build_features as bf  # noqa: E402
 
-ROOT = Path("/home/liujie/workspace/biobit/exp01_3di")
+ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 REL_DIR = ROOT / "release"
 BIN_DIR = REL_DIR / "bin"

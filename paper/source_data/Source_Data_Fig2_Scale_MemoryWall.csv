@@ -1,0 +1,12 @@
+Dataset,Configuration,Threads,Nq,Wall_s,Peak_RSS_GiB,Status_or_Notes
+AFDB50_66.7M,ByteFold_warm_t1,1,100,56.1,10.16,561.0 ms/q (fixed-q baseline)
+AFDB50_66.7M,ByteFold_warm_t64_q100,64,100,4.83,17.95,48.3 ms/q (11.6x fixed-q strong scaling)
+AFDB50_66.7M,ByteFold_warm_t64_q1000,64,1000,21.72,18.23,21.72 ms/q (3.07 G-prot/s)
+AFDB_241.1M,ByteFold_warm_t1_q50,1,50,105.97,32.17,2119.4 ms/q
+AFDB_241.1M,ByteFold_warm_t64_q100,64,100,18.2,62.12,182.0 ms/q (11.65x vs t1 q=50)
+AFDB_241.1M,ByteFold_warm_t64_q1000,64,1000,79.02,65.86,79.02 ms/q (3.05 G-prot/s)
+AFDB_241.1M,ByteFold_cgroup_8G_Swap0_E2E,64,20,1481.72,7.94,rc=0 (S1 300.6s + subdb 1173.7s + S2 7.42s)
+AFDB_241.1M,ByteFold_cgroup_16G_Swap0_E2E,64,20,1205.22,15.79,rc=0 (S1 209.7s + subdb 988.2s + S2 7.32s)
+AFDB_241.1M,Foldseek_default_no_split,64,10,1800.0,149.9,TIMEOUT exit 124
+AFDB_241.1M,Foldseek_split_128G,64,10,1800.0,128.0,TIMEOUT exit 124
+AFDB_241.1M,Foldseek_split_64G,64,10,1800.0,64.0,TIMEOUT exit 124

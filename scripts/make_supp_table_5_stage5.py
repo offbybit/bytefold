@@ -14,7 +14,7 @@ Writes:
 import json
 from pathlib import Path
 
-REL = Path("/home/liujie/workspace/biobit/exp01_3di/release")
+REL = Path(__file__).resolve().parent.parent
 SUPP5 = REL / "results/cloud_bundle_v1.3.2_supp/results_v1.3.2_supp"
 LOC = REL / "results/local_ablation"
 OUT_TEX = REL / "paper/tables/supplementary_table_5_stage5_ablations.tex"

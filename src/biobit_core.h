@@ -48,32 +48,34 @@ static inline int32_t biobit_score_bitserial_inline(
     const uint64_t *q_planes, int q_bits,
     const uint64_t *t_planes, int t_bits,
     int n_words) {
-    int32_t dim = n_words << 6;
-    int32_t acc = 0;
+    uint64_t dim = (uint64_t)n_words << 6;
+    int64_t acc = 0;
     const uint64_t *qp = q_planes;
     for (int p = 0; p < q_bits; ++p) {
         const uint64_t *tp = t_planes;
         for (int r = 0; r < t_bits; ++r) {
-            int32_t hd = 0;
+            uint64_t hd = 0ULL;
             for (int w = 0; w < n_words; ++w) {
-                hd += __builtin_popcountll(qp[w] ^ tp[w]);
+                hd += (uint64_t)__builtin_popcountll(qp[w] ^ tp[w]);
             }
-            acc += (dim << (p + r)) - (hd << (p + r + 1));
+            unsigned int sh = (unsigned int)(p + r);
+            acc += (int64_t)(dim << sh) - (int64_t)(hd << (sh + 1U));
             tp += n_words;
         }
         qp += n_words;
     }
-    return acc;
+    return (int32_t)acc;
 }
 
-/* Specialized fast zero-multiply kernels for 1x1, 2x2, 4x2, 6x2, 4x4 */
+/* Specialized fast zero-multiply kernels for 1x1, 2x2, 4x2, and split-plane 4x2 */
 static inline int32_t biobit_score_1x1_inline(
     const uint64_t *q, const uint64_t *t, int n_words) {
-    int32_t hd = 0;
+    uint64_t hd = 0ULL;
     for (int w = 0; w < n_words; ++w) {
-        hd += __builtin_popcountll(q[w] ^ t[w]);
+        hd += (uint64_t)__builtin_popcountll(q[w] ^ t[w]);
     }
-    return (n_words << 6) - (hd << 1);
+    uint64_t dim = (uint64_t)n_words << 6;
+    return (int32_t)((int64_t)dim - (int64_t)(hd << 1));
 }
 
 static inline int32_t biobit_score_2x2_inline(
@@ -82,21 +84,23 @@ static inline int32_t biobit_score_2x2_inline(
     const uint64_t *q1 = q + n_words;
     const uint64_t *t0 = t;
     const uint64_t *t1 = t + n_words;
-    int32_t h00 = 0, h01 = 0, h10 = 0, h11 = 0;
+    uint64_t h00 = 0ULL, h01 = 0ULL, h10 = 0ULL, h11 = 0ULL;
     for (int w = 0; w < n_words; ++w) {
         uint64_t qa = q0[w], qb = q1[w];
         uint64_t ta = t0[w], tb = t1[w];
-        h00 += __builtin_popcountll(qa ^ ta);
-        h01 += __builtin_popcountll(qa ^ tb);
-        h10 += __builtin_popcountll(qb ^ ta);
-        h11 += __builtin_popcountll(qb ^ tb);
+        h00 += (uint64_t)__builtin_popcountll(qa ^ ta);
+        h01 += (uint64_t)__builtin_popcountll(qa ^ tb);
+        h10 += (uint64_t)__builtin_popcountll(qb ^ ta);
+        h11 += (uint64_t)__builtin_popcountll(qb ^ tb);
     }
-    int32_t dim = n_words << 6;
+    uint64_t dim = (uint64_t)n_words << 6;
+    /* Prevent GCC from folding shift-add constants (9*64*n_words) into imul */
+    __asm__ volatile("" : "+r"(dim));
     /* (dim - 2*h00) + 2*(dim - 2*h01) + 2*(dim - 2*h10) + 4*(dim - 2*h11)
      * = 9*dim - 2*(h00 + 2*(h01 + h10) + 4*h11)
-     * Note: 9*dim = (dim << 3) + dim (zero multiply!) */
-    int32_t weighted_hd = h00 + ((h01 + h10) << 1) + (h11 << 2);
-    return ((dim << 3) + dim) - (weighted_hd << 1);
+     * Note: 9*dim = (dim << 3) + dim (zero multiply, unsigned shift avoids UB!) */
+    uint64_t weighted_hd = h00 + ((h01 + h10) << 1) + (h11 << 2);
+    return (int32_t)((int64_t)((dim << 3) + dim) - (int64_t)(weighted_hd << 1));
 }
 
 static inline int32_t biobit_score_4x2_inline(
@@ -107,7 +111,7 @@ static inline int32_t biobit_score_4x2_inline(
     const uint64_t *q3 = q2 + n_words;
     const uint64_t *t0 = t;
     const uint64_t *t1 = t0 + n_words;
-    int32_t h0 = 0, h1 = 0, h2 = 0, h3 = 0, h4 = 0;
+    uint64_t h0 = 0ULL, h1 = 0ULL, h2 = 0ULL, h3 = 0ULL, h4 = 0ULL;
     for (int w = 0; w < n_words; ++w) {
         uint64_t ta = t0[w], tb = t1[w];
         uint64_t a0 = q0[w], a1 = q1[w], a2 = q2[w], a3 = q3[w];
@@ -117,17 +121,18 @@ static inline int32_t biobit_score_4x2_inline(
          * weight 2: (1,1), (2,0)
          * weight 3: (2,1), (3,0)
          * weight 4: (3,1) */
-        h0 += __builtin_popcountll(a0 ^ ta);
-        h1 += __builtin_popcountll(a0 ^ tb) + __builtin_popcountll(a1 ^ ta);
-        h2 += __builtin_popcountll(a1 ^ tb) + __builtin_popcountll(a2 ^ ta);
-        h3 += __builtin_popcountll(a2 ^ tb) + __builtin_popcountll(a3 ^ ta);
-        h4 += __builtin_popcountll(a3 ^ tb);
+        h0 += (uint64_t)__builtin_popcountll(a0 ^ ta);
+        h1 += (uint64_t)__builtin_popcountll(a0 ^ tb) + (uint64_t)__builtin_popcountll(a1 ^ ta);
+        h2 += (uint64_t)__builtin_popcountll(a1 ^ tb) + (uint64_t)__builtin_popcountll(a2 ^ ta);
+        h3 += (uint64_t)__builtin_popcountll(a2 ^ tb) + (uint64_t)__builtin_popcountll(a3 ^ ta);
+        h4 += (uint64_t)__builtin_popcountll(a3 ^ tb);
     }
-    int32_t dim = n_words << 6;
+    uint64_t dim = (uint64_t)n_words << 6;
+    __asm__ volatile("" : "+r"(dim));
     /* Constant = 15 * 3 * dim = 45 * dim = (32 + 8 + 4 + 1) * dim */
-    int32_t c_dim = (dim << 5) + (dim << 3) + (dim << 2) + dim;
-    int32_t weighted_hd = h0 + (h1 << 1) + (h2 << 2) + (h3 << 3) + (h4 << 4);
-    return c_dim - (weighted_hd << 1);
+    uint64_t c_dim = (dim << 5) + (dim << 3) + (dim << 2) + dim;
+    uint64_t weighted_hd = h0 + (h1 << 1) + (h2 << 2) + (h3 << 3) + (h4 << 4);
+    return (int32_t)((int64_t)c_dim - (int64_t)(weighted_hd << 1));
 }
 
 /* Single-source-of-truth split-plane 4x2 scorer (used by production cascade search & diff tests) */
@@ -136,20 +141,21 @@ static inline int32_t biobit_score_4x2_split_inline(
     const uint64_t *q2, const uint64_t *q3,
     const uint64_t *t_lsb, const uint64_t *t_msb,
     int n_words) {
-    int32_t h0 = 0, h1 = 0, h2 = 0, h3 = 0, h4 = 0;
+    uint64_t h0 = 0ULL, h1 = 0ULL, h2 = 0ULL, h3 = 0ULL, h4 = 0ULL;
     for (int w = 0; w < n_words; ++w) {
         uint64_t ta = t_lsb[w], tb = t_msb[w];
         uint64_t a0 = q0[w], a1 = q1[w], a2 = q2[w], a3 = q3[w];
-        h0 += __builtin_popcountll(a0 ^ ta);
-        h1 += __builtin_popcountll(a0 ^ tb) + __builtin_popcountll(a1 ^ ta);
-        h2 += __builtin_popcountll(a1 ^ tb) + __builtin_popcountll(a2 ^ ta);
-        h3 += __builtin_popcountll(a2 ^ tb) + __builtin_popcountll(a3 ^ ta);
-        h4 += __builtin_popcountll(a3 ^ tb);
+        h0 += (uint64_t)__builtin_popcountll(a0 ^ ta);
+        h1 += (uint64_t)__builtin_popcountll(a0 ^ tb) + (uint64_t)__builtin_popcountll(a1 ^ ta);
+        h2 += (uint64_t)__builtin_popcountll(a1 ^ tb) + (uint64_t)__builtin_popcountll(a2 ^ ta);
+        h3 += (uint64_t)__builtin_popcountll(a2 ^ tb) + (uint64_t)__builtin_popcountll(a3 ^ ta);
+        h4 += (uint64_t)__builtin_popcountll(a3 ^ tb);
     }
-    int32_t dim = n_words << 6;
-    int32_t c_dim = (dim << 5) + (dim << 3) + (dim << 2) + dim;
-    int32_t weighted_hd = h0 + (h1 << 1) + (h2 << 2) + (h3 << 3) + (h4 << 4);
-    return c_dim - (weighted_hd << 1);
+    uint64_t dim = (uint64_t)n_words << 6;
+    __asm__ volatile("" : "+r"(dim));
+    uint64_t c_dim = (dim << 5) + (dim << 3) + (dim << 2) + dim;
+    uint64_t weighted_hd = h0 + (h1 << 1) + (h2 << 2) + (h3 << 3) + (h4 << 4);
+    return (int32_t)((int64_t)c_dim - (int64_t)(weighted_hd << 1));
 }
 
 /* Single-source-of-truth Max-Window scorer (used by production mw_search & diff tests) */

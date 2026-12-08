@@ -11,14 +11,14 @@ with ZERO hardcoded experimental numbers:
                             and the 5 Audited 241.1M-Only Dark-Proteome Accessions.
 
 Output:
-  /home/liujie/workspace/biobit/exp01_3di/release/paper/tables/supplementary_table_8_path_b_ncs.tex
+  ./paper/tables/supplementary_table_8_path_b_ncs.tex
 """
 
 import csv
 import json
 from pathlib import Path
 
-REL = Path("/home/liujie/workspace/biobit/exp01_3di/release")
+REL = Path(__file__).resolve().parent.parent
 PB = REL / "results/path_b_ncs"
 RES = REL / "results"
 OUT_TEX = REL / "paper/tables/supplementary_table_8_path_b_ncs.tex"

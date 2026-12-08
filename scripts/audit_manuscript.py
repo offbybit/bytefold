@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-PAPER_DIR = Path("/home/liujie/workspace/biobit/exp01_3di/release/paper")
+PAPER_DIR = Path(__file__).resolve().parent.parent / "paper"
 
 
 def strip_latex(tex: str) -> str:
@@ -116,11 +116,14 @@ def main():
         cited_flag = "CITED" if k in cited_keys else "unused"
         print(f"  - [{cited_flag}] {k}: {note}")
 
-    cl_md = PAPER_DIR / "cover_letter.md"
-    if cl_md.exists():
-        cl_txt = cl_md.read_text(encoding="utf-8")
-        cl_words = len([t for t in re.sub(r"[#*_`>|]", " ", cl_txt).split() if re.search(r"[A-Za-z0-9]", t)])
-        print(f"Cover letter md  : {cl_words:4d} words")
+    cl_tex = PAPER_DIR / "cover_letter.tex"
+    if cl_tex.exists():
+        cl_words = count_words(cl_tex.read_text(encoding="utf-8"))
+        print(f"Cover letter tex : {cl_words:4d} words")
+
+    ok = (1 <= title_w <= 15) and (1 <= abs_w <= 150) and (not missing_keys) and (main_w <= 3500)
+    if not ok:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

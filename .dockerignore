@@ -1,0 +1,6 @@
+bin/
+paper/
+results/
+.git/
+__pycache__/
+*.pyc

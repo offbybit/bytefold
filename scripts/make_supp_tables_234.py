@@ -13,7 +13,7 @@ import csv
 import json
 from pathlib import Path
 
-ROOT = Path("/home/liujie/workspace/biobit/exp01_3di/release")
+ROOT = Path(__file__).resolve().parent.parent
 UNPACK = ROOT / "results/cloud_bundle_v1.3/unpacked"
 OUT_DIR = ROOT / "paper/tables"
 

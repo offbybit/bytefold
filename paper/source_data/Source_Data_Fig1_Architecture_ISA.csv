@@ -1,0 +1,8 @@
+Component,Metric,Value,Units,Notes
+cbin_v2_layout,Bytes_per_protein_512d,164.0,B,32 B ID + 4 B CSLS + 64 B MSB + 64 B LSB
+isa_audit,Audited_hot_symbols,9,count,"MUL=0, FP=0, DIV=0, CALL_ALLOWLIST=OK"
+isa_audit,Static_VPOPCNT_AVX512,81,inst,biobit_cascade_search_one_query (Xeon 6982P-C)
+isa_audit,Static_POPCNT_AVX2,27,inst,biobit_cascade_search_one_query (Ryzen 7 PRO 5850U)
+prop1_theory,Quantization_RMSE_4x2_D512,0.0171,cosine_RMSE,Small-rho exact bound sqrt(0.1491/512)
+prop1_theory,Quantization_RMSE_2x2_D512,0.0237,cosine_RMSE,Small-rho exact bound sqrt(0.2880/512)
+prop1_theory,Quantization_RMSE_1x1_D512,0.0535,cosine_RMSE,Small-rho exact bound sqrt((pi^2/4-1)/512)

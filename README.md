@@ -1,111 +1,56 @@
-# ByteFold
+# ByteFold (v1.4.0)
 
-**Pure-CPU, Zero-Multiplication, Ultra-Low-Bit (`64 B / 128 B`) Multi-View Protein Remote Homology & Structure Stage-1 Prefiltering**
+**Memory-bounded zero-multiplication bit-serial retrieval across hundred-million-scale scientific archives**
 
-ByteFold is an unsupervised, pure-C99 bit-serial structural prefiltering engine designed for million-scale protein databases (such as SCOPe40 and AlphaFold DB). By combining three-view positive-semidefinite (PSD) substitution-lag kernels over amino acid (AA) and Foldseek `3Di` structural alphabets with frozen unsupervised SVD projection, $O(N)$ Anchor-CSLS `int32_t` hubness calibration, asymmetric `4×2` bit-plane quantization, and a **zero-extra-byte split-plane MSB Cascade (`1×1 → 4×2`)**, ByteFold executes exact integer bit-serial retrieval using strictly `XOR`, `POPCNT`, bit-shift, and integer addition/subtraction—with **zero `malloc`, zero floating-point arithmetic, and zero multiply instructions** inside its $O(N)$ search hot loops.
+ByteFold is a pure-C99, zero-training, memory-bounded retrieval framework for arbitrary $L_2$-normalized scientific vectors on $\mathbb{S}^{D-1}$. By combining Haar-orthogonal rotation, split two-bit planar storage (`128 B` bit-planes + `4 B` offline Anchor-CSLS hubness bias + `32 B` ID = `164.0 B/record` at $D=512$ in `.cbin v2`), asymmetric $4\times 2$-bit bit-serial scoring, and a zero-extra-byte MSB Hamming cascade, ByteFold executes online search strictly using `XOR`, `POPCNT`/`VPOPCNT`, bit-shift, and integer add/sub instructions—disassembly-verified across all 9 compiled online search symbols with **`MUL=0`, `FP=0`, `DIV=0`, and zero `malloc`**.
 
 ---
 
-## Highlights (Frozen Benchmarks)
+## Key Verified Benchmarks (`v1.4.0`)
 
-| Benchmark | ByteFold (`128 B 4×2`, single-core CPU) | Baseline Comparison |
+| Benchmark | ByteFold (`unmodified C99 binary`) | Baseline Comparison |
 | :--- | :--- | :--- |
-| **SCOPe40 Stage-1 (11,211 domains)** | Remote SF R@500 = **0.7656**, 6.00 MB RSS, 8.91 s search (23.37 s incl. C99 encoding) | Foldseek `mode1`: 0.6984 (**+6.72 pp**), 63.84 MB, 188.08 s<br>ESM-2 650M FP16 (2,560 B): 0.4192 (**+34.64 pp**), 217.0 MB |
-| **SCOPe40 End-to-End (`→ structurealign`)** | Remote SF `Sens@1stFP` = **0.5453**, Rare SF = **0.6743**, Total wall = **878.9 s** (892.0 s incl. C99 enc.) | Foldseek `mode1 → S2`: 0.5221 (**+2.32 pp**), 1,089.3 s<br>Foldseek `mode0 → S2`: 0.5183 (**+2.70 pp**), 1,320.3 s |
-| **50/50 Unseen-Fold Inductive (597 unseen Folds)** | Remote SF R@500 = **0.8335** (`-2.39 pp` vs full-fit) | Foldseek `mode1` (same 5,378-domain split): 0.7221 (**+11.14 pp**) |
-| **Multi-Domain Real PDB Chains (1,595 chains, avg. 411.5 aa)** | `mw_W160_max6`: Remote SF R@500 = **0.8762**, Fold R@500 = **0.7840**, 0.49 s, 3.00 MB RSS | Foldseek `mode1`: SF 0.8810, Fold 0.7543 (**+2.97 pp**), 6.10 s (**12.4× faster**), 34.77 MB (**11.6× less RAM**) |
-| **1,000,176 Real AlphaFold Proteins (1,000 queries, 1-core)** | MSB Cascade (`C=20k`, 0 extra bytes): **18.12 s** (18.12 ms/q; 20.48 ms/q incl. enc.), **160.1 MB** RSS, SF R@500 = **0.2251**, `Sens@1stFP` = **0.1588** | Foldseek `mode1`: 3,081.8 s (**170× faster**, **150× incl. enc.**), 433.8 MB, SF R@500 = 0.1781 (**+26.4% rel.**), `1stFP` = 0.1584<br>Foldseek `mode0`: 1,156.3 s (**63.8× faster**), **2,900.0 MB** (**18.1× less RAM**) |
-| **1,000 ByteFold-Unique 1M AFDB Hits (Exact TM-align)** | **`maxTM ≥ 0.5`: 70.9%** (median 0.6956), `qTM ≥ 0.5`: **67.8%**, `maxTM ≥ 0.4`: **81.9%** | Verified via `foldseek tmalign -a 1 --tmalign-fast 0` across 50 uniform queries × Top-20 unique hits |
+| **Full AFDB (241.1M structures, swap-free 8 GiB cgroup)** | **7.94 GiB peak RSS**, 24.7 min cold E2E (`rc=0`, all 12 subprocesses; 36.82 GiB `.cbin v2`), **3.05 G-prot/s** warm (`11.6×` strong scaling) | Foldseek default / `--split-memory-limit 128G/64G`: **TIMEOUT** @ 1,800 s; Foldseek combined low-mem: **159.7 GiB RSS** |
+| **AFDB50 (66.7M structures, $q=100$)** | Stage-1: **4.72 s / 18.0 GiB**; warm S1+S2: **18.03 s** (**58.3×** vs Foldseek `-s 9.5` search; 139.5 GiB S2); **91.9%/93.5% Glob0.5 Hit@500** (vs 9.7%/10.2% pooled local R@500) | Foldseek `-s 9.5`: 1,051.36 s / 231.5 GiB; combined low-mem: 278.21 s / 37.1 GiB (41.1% Glob0.7 vs ByteFold 49.4%/51.3%) |
+| **Real 590,183 Swiss-Prot 512-d ANN (16T)** | `4×2+CSLS` (132 B, **93.1–111.4 MiB RSS**, 0 s train): **82.71% Glob0.5**, **88.29% Glob0.7**, **51.26% Loc** | Beats trained FAISS `PQ128x8` (**+4.31 pp** Glob0.5, $P<10^{-4}$), `IVFPQFastScan` (**+4.57 pp**), `RaBitQ` 1-bit (**+2.03 pp**), uncompressed `FlatIP` (**+1.11 pp**), and Foldseek `-s 5.5` on Global (**+4.15 pp**, 24× less RAM, 89× faster) |
+| **572,619 Swiss-Prot ESM-2 650M (1,280-d)** | `1280-d C=40k+CSLS` (324 B, **15.8× smaller**, 0 s train): **68.08% Glob0.5 / 45.63% LocAll** (**99.5%** of `FP32+CSLS`) | `FP32+CSLS` (5,124 B): 68.39% / 45.88%; beats `SQ4`, `PQ320x8`, `IVFPQFastScan`, `RaBitQ` 1-bit |
+| **5,000,000 Real PubMed Abstracts (`BAAI/bge-m3`, 1,024-d)** | `C=40k --low-mem` (256 B, 0.00 s train): **1.343 GiB standalone OS Peak RSS** (**14.2× below 19.07 GiB FP32**), **100.0% R10@100**, **0.00 pp** cascade loss (`83.44%` R@10, `0.8737` MRR@10) | `BinaryFlat` 1-bit collapses −19.0 pp (`64.44%`); `RaBitQ` 1-bit `74.78%`; trained `PQ512x4` `85.62%` (8.5 s) & `IVFPQ` 0.315 s (`94.78%` R10@100) |
+| **590K Multi-Domain TED v5 Boundary Diagnosis** | TED v5 (1,118,226 domains, 95.47% cov.): `Q-OracleTED 4×2` **54.15%** vs exact `FP32+CSLS` **54.64%** (`0.49 pp` quant. gap) | Isolates order-agnostic bag-of-domains geometry vs Foldseek `-s 5.5` (`62.61%`) |
+| **241.1M Dark-Proteome Screening (1,666 queries)** | **127.91 s (2.1 min)** full-archive scan → 1,399 twilight-zone pairs across 164 dark proteins (incl. 5 241.1M-only queries) | Atomic auditing nominates `O83763`, `O67900`, `Q09245` and flags inactive pseudo-nuclease `P29581` |
 
 ---
 
-## Quick Start (Build, Differential Tests & ISA Audit)
+## Quick Start (Build, Tests, Strict ISA Audit & Docker)
 
-### Target Platform & Prerequisites
-- **Target platform**: **Linux x86_64 with GCC (`POPCNT`/`AVX2`)**
-- Tools: `gcc` (C99; optional OpenMP via `OPENMP=1`), `objdump` (`binutils`), and `python3` (`numpy`, plus `pycairo` for regenerating figures).
+### Prerequisites
+- Linux `x86_64` with `gcc >= 11` (`-std=c99 -mpopcnt`), GNU `objdump` (`binutils`), `make`, and `python3` (`numpy` for `make test_scale`).
 
-### Arithmetic & Complexity Boundary
-- **Frontend projection encoders (`bytefold_encode_query`, `bytefold_encode_db`, linked with `-lm`)**: perform $O(1)/O(L)$ per-protein FP32 lag-kernel projection and bit-plane packing into the `.cbin` binary format (`128 B` split bit-planes + `4 B` `int32_t db_bias` + `32 B` ASCII ID = `164 B/protein`).
-- **Database retrieval hot loops (`bytefold_search`, `bytefold_mw_search`, `bytefold_cascade_search`)**: all 9 $O(N)$ scoring and candidate-maintenance functions audited by `scripts/audit_isa.sh` strictly satisfy **zero multiply instructions (`mul`/`imul`/`fmul`/`vfmadd`), zero floating-point operations, and zero heap allocation (`malloc`)**.
-
-### 1. Build all C99 binaries (zero-warning `-Wall -Wextra -Werror`)
+### 1. Build, Differential/Oracle Tests & Strict ISA Audit (`< 20 s`)
 ```bash
-make clean && make all
+make clean && make all && make test && make audit
 ```
-To build `bytefold_encode_db` without OpenMP (single-threaded fallback):
-```bash
-make clean && make all OPENMP=0
-```
+- **`make test`**: Runs 900,000 ASan+UBSan differential test cases (`test_biobit_diff`, `test_biobit_mw_diff`, `test_biobit_cascade_diff`), compiled-binary exact scalar oracle tests (`tests/test_binary_e2e_oracle.py`: linear `C=0` + tied MSB cascade `C=40`, default & `--low-mem`), and frozen evaluator unit tests.
+- **`make audit`**: Runs self-tested `scripts/audit_isa.sh` across all 9 online search symbols and compiler clones, verifying **`MUL=0, FP=0, DIV=0, CALL_ALLOWLIST=OK`**.
 
-### 2. Run all 900,000 ASan + UBSan differential tests and frozen evaluator unit tests
+### 2. Full Scale, `>5 GB` 64-bit Offset & Multi-Threaded ASan/UBSan Suite
 ```bash
-make test
+make test_scale
 ```
-This compiles and runs:
-- `test_biobit_diff`: 500,000 randomized & boundary tests (`1×1`, `2×2`, `4×2`, general bit-serial vs. 20-line naive scalar reference)
-- `test_biobit_mw_diff`: 200,000 multi-window max-pool differential tests
-- `test_biobit_cascade_diff`: 200,000 split-plane MSB Cascade (`1×1 → 4×2`) equivalence tests
-- `eval_prefilter.py --run-tests`: frozen SCOPe40 benchmark evaluator unit tests
+Verifies FASTA vs. 11-shard Foldseek DB SHA-256 parity, `-t 1` vs. `-t 8` determinism, `--low-mem` tie-order parity, malformed/compressed DB rejection, `>5.0 GB` sparse 64-bit offsets, and zero-error/zero-leak multi-threaded ASan+UBSan encoding & search.
 
-### 3. Verify zero-multiplication hot-loop ISA compliance (`objdump -d`)
+### 3. Reproducible Docker Capsule
 ```bash
-make audit
+docker build -t bytefold:v1.4.0 .
 ```
-Runs `scripts/audit_isa.sh` across all 9 hot-loop scoring and retrieval symbols in `bin/bytefold_search`, `bin/bytefold_mw_search`, and `bin/bytefold_cascade_search`, verifying **0** integer/floating-point multiply or FMA instructions.
-
-### 4. Regenerate all publication figures from frozen CSVs
-```bash
-make figures
-```
-Reads exclusively from `results/*.csv` (fingerprinted in `results/FINAL_EXPERIMENT_LEDGER.md`) and writes both vector `.pdf` and 300 DPI `.png` figures to `figures/`.
 
 ---
 
 ## Repository Structure
-
-```text
-.
-├── Makefile                      # Build (OPENMP?=1), ASan+UBSan tests, ISA audit, figures
-├── LICENSE                       # MIT License (Copyright (c) 2026 Jie Liu)
-├── CITATION.cff                  # Citation metadata (GitHub / Zenodo)
-├── src/
-│   ├── biobit_core.h             # Scalar reference + zero-multiply bit-serial kernels (1x1/2x2/4x2)
-│   ├── biobit_search.c           # -> bin/bytefold_search (batch & streaming fixed-heap engine)
-│   ├── biobit_mw_search.c        # -> bin/bytefold_mw_search (multi-scale sliding-window engine)
-│   ├── biobit_cascade_search.c   # -> bin/bytefold_cascade_search (zero-extra-byte MSB Cascade)
-│   ├── biobit_encode_query.c     # -> bin/bytefold_encode_query (1.17 ms/q online query encoder)
-│   └── biobit_encode_db.c        # -> bin/bytefold_encode_db (streaming DB & Anchor-CSLS builder)
-├── tests/
-│   ├── test_biobit_diff.c        # 500k ASan+UBSan differential tests
-│   ├── test_biobit_mw_diff.c     # 200k multi-window differential tests
-│   └── test_biobit_cascade_diff.c# 200k MSB Cascade differential tests
-├── scripts/
-│   ├── audit_isa.sh              # objdump -d zero-multiply disassembly verifier
-│   ├── eval_prefilter.py         # Frozen SCOPe40 / Foldseek homology benchmark evaluator
-│   ├── build_features.py         # Unsupervised 3-view PSD lag-kernel & SVD pipeline
-│   ├── make_figures.py           # Vector PDF + 300 DPI PNG generator (strict CSV source)
-│   ├── setup_scope40.sh          # SCOPe40 dataset preparation script
-│   ├── run_baseline_foldseek.sh  # Foldseek mode0/mode1 baseline runner
-│   ├── run_phase3.py             # Iterative v0-v3 ablation & bit-width inflection runner
-│   ├── run_phase4.py             # Anchor-CSLS, 50/50 inductive, view ablation & E2E relay
-│   ├── run_phase5.py             # Timing ledger, multi-window SCOPe40 & 1,595 PDB chain benchmark
-│   ├── run_phase6.py             # 1M AlphaFold scaling, MSB Cascade & unique-hit TM-align runner
-│   └── bench_esm2_baseline.py    # ESM-2 650M FP16 vs ByteFold 128B 4x2 benchmark
-└── results/
-    ├── FINAL_EXPERIMENT_LEDGER.md# Frozen sha256 manifest & result mapping
-    └── *.csv                     # All frozen experimental result tables
-```
-
----
+- `src/` — Pure-C99 encoders (`biobit_encode_db.c`, `biobit_encode_query.c`, `foldseek_db.c`), search engines (`biobit_cascade_search.c`, `biobit_search.c`, `biobit_mw_search.c`), single-source-of-truth bit-serial kernel header (`biobit_core.h`), and 64-bit `.cbin v2` format spec (`bytefold_format.h`).
+- `tests/` — 900,000-case ASan/UBSan differential tests and compiled-binary exact scalar oracle.
+- `scripts/` — Strict ISA audit (`audit_isa.sh`), scale verification (`test_scale.sh`), benchmarking pipelines, figure/table generators (`make_fig*.py`, `make_supp_tables_v14_multimodal.py`, `export_source_data.py`), and manuscript audit (`audit_manuscript.py`).
+- `results/` — Verified local, cloud, ANN, cross-modal (590K Swiss-Prot, 572K ESM-2 650M, 5M PubMed, TED v5, BeIR, MoleculeNet), and checksummed supplementary archives.
+- `paper/` — *Nature Computational Science* manuscript (`main.tex`/`main.pdf`), Supplementary Information (`supplementary.tex`/`supplementary.pdf`, Supplementary Note 1 + Tables 1–13), `cover_letter.tex`, `source_data/`, and `NCS_REPORTING_SUMMARY_FILLED.md`.
 
 ## License & Citation
-
-Released under the [MIT License](LICENSE). See [CITATION.cff](CITATION.cff) for BibTeX/CFF citation details.
-
-## Contact
-
-- **Author**: Jie Liu
-- **Email**: lingbulingtu@gmail.com
-- **ORCID**: https://orcid.org/0009-0003-1386-8036
-- **Repository**: https://github.com/offbybit/bytefold
+Released under the **MIT License** (`LICENSE`). See `CITATION.cff` for citation metadata.

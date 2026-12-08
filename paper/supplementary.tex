@@ -3,7 +3,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=1.6cm]{geometry}
+\usepackage[margin=1.55cm]{geometry}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -21,7 +21,7 @@
 \newcommand{\Foldseek}{Foldseek}
 
 \title{\textbf{Supplementary Information}\\[4pt]
-\large ByteFold: memory-bounded bit-serial retrieval across 241 million protein structures}
+\large Memory-bounded zero-multiplication bit-serial retrieval across hundred-million-scale scientific archives}
 \author{Jie Liu\textsuperscript{1,*}\\[2pt]
 \small \textsuperscript{1}Independent Researcher, Shanghai, China (ORCID: \href{https://orcid.org/0009-0003-1386-8036}{\texttt{0009-0003-1386-8036}})\\
 \small \textsuperscript{*}Correspondence: \href{mailto:lingbulingtu@gmail.com}{\texttt{lingbulingtu@gmail.com}}}
@@ -30,16 +30,55 @@
 \begin{document}
 \maketitle
 
-\section*{Overview of Supplementary Tables and Reproducibility Artifacts}
-This Supplementary Information provides ten comprehensive benchmark, ablation, cross-domain, and dark-proteome tables auto-generated directly from the cryptographically verified cloud benchmark bundles (\texttt{export\_bundle.tar.gz}, SHA-256 \texttt{cbe5b4d9ee4766c6...579624a5e}, 53/53 passing checks; and \texttt{results\_v1.3.2\_supp.tar.gz}, SHA-256 \texttt{efbb169d8c8e5009...c5141ed}, 78/78 passing checks), verified local SCOPe40/multi-domain baselines, and Path~B ANN/cross-domain JSON artifacts:
+\section*{Overview of Supplementary Note and Tables}
+This Supplementary Information contains Supplementary Note~1 (proofs of Propositions~1 and~2) and thirteen benchmark, ablation, cross-modal, and dark-proteome tables generated directly from archived JSON/CSV artifacts and cryptographically checksummed cloud bundles (\texttt{export\_bundle.tar.gz}, SHA-256 \texttt{cbe5b4d9...}, 53/53 checks; \texttt{results\_v1.3.2\_supp.tar.gz}, SHA-256 \texttt{efbb169d...}, 78/78 checks):
 \begin{itemize}
-\item \textbf{Supplementary Table~1}: Top-10 curated dark-proteome twilight-zone candidate structural matches (nine non-paralogous loci; \texttt{P29581} and \texttt{P29580} are operon paralogs) mined across 241,070,489 AlphaFold DB structures, including \texttt{O66616} (\texttt{aq\_255}) moved to Supplementary after active-site inspection and complete micro-structural / genomic synteny verdicts.
-\item \textbf{Supplementary Table~2}: Complete index build timings (66.7M: 1,466.45~s; 241.1M: 6,609.00~s, peak build RSS 162.37~GiB), 1--64 thread multicore throughput scaling (11.6$\times$ strong scaling: fixed $q=100$ on 66.7M and $q=100$ vs.\ $q=50$ on 241.1M; $q=1{,}000$ batch-amortized 3.07/3.05~G-proteins~s$^{-1}$), cold- versus warm-cache latency, \texttt{--low-mem} Stage-1 SHA-256 parity, and unified SCOPe40 3-repeat cross-scale measurements on AFDB50 (66.7M) and full AFDB (241.1M).
-\item \textbf{Supplementary Table~3}: Full 66.7M speed--memory--sensitivity Pareto frontier (unified query-level macro Recall@$K$ with explicit warm vs.\ cold cache regimes) and 241.1M memory-wall stress tests contrasting \Foldseek{} \texttt{--split-memory-limit} timeouts against \ByteFold{} \texttt{--low-mem} under kernel-enforced \texttt{systemd-run} cgroup~v2 ceilings (\texttt{MemoryMax=16G/8G, MemorySwapMax=0}).
-\item \textbf{Supplementary Table~4}: Stratified macro sensitivity diagnostics on AFDB50 (66.7M) across global homology regimes ($q\mathrm{TM},t\mathrm{TM}\ge 0.70$ and $\ge 0.50$, including Query Hit@500 = 93.5\% at $C=0$ / 91.9\% at $C=40{,}000$), sequence identity, and query length, together with cross-20,000$\times$ Anchor-CSLS conditional in-degree Gini ($\text{in-degree}\ge 1$) and recall ablation metrics on 66.7M and 241.1M.
-\item \textbf{Supplementary Tables~5--7} (Stage~5 cloud supplement and local ablations): \Foldseek{} official low-memory modes (\texttt{--sort-by-structure-bits 0}, \texttt{--prefilter-mode 1}, combined) and matched-Hit@500 Pareto points (\texttt{-s 4.0}, \texttt{-s 5.5}); true end-to-end (Stage-1 + \texttt{createsubdb} + Stage-2) hard cgroup~v2 \texttt{8G/16G} verification on 66.7M and 241.1M (all 12 subprocesses \texttt{rc=0}, identical alignment counts); SCOPe40 and AFDB 1,000,000-protein multi-domain near-lossless two-bit quantization ablations and strict 80/20 Superfamily-isolated generalization; batch-size latency ($q=1,10,100$), pure-AVX2 portability (64 vCPUs, 8 pinned logical CPUs, Ryzen~7 PRO~5850U laptop), exact MSB survivor distributions ($C=40{,}000$), and dark-proteome \Foldseek{} AFDB50 overlap auditing.
-\item \textbf{Supplementary Tables~8--10} (ANN baselines, SCOPe40 E2E/multi-domain benchmarks, and cross-domain generalization): head-to-head FAISS (\texttt{FlatIP}, \texttt{SQ8}, \texttt{SQ4}, \texttt{PQ128x8}, \texttt{PQ256x4 FastScan}, \texttt{IVFPQFastScan}, \texttt{IVFPQ}, \texttt{BinaryFlat}, \texttt{HNSWFlat}) and exact \texttt{RaBitQ} 1-bit benchmarks on identical 512-d vectors (SCOPe40 and 1M scale); unified SCOPe40 Stage-1 and two-stage E2E (\texttt{structurealign}), ESM-2 650M 20$\times$ compression, and real multi-domain RCSB PDB sliding-window benchmarks; and cross-domain validation of the unmodified pure-C99 binary on biomedical literature (\texttt{BeIR/NFCorpus}, \texttt{BeIR/SciFact}) and cheminformatics small-molecule virtual screening (\texttt{MoleculeNet/HIV}), plus all five 241.1M-only dark-proteome accessions.
+\item \textbf{Supplementary Note~1}: Closed-form proofs of Proposition~1 ($4\times 2$ quantization variance, comparative $2\times 2$/$1\times 1$ bounds, and Sheppard/Hoeffding MSB cascade concentration) and Proposition~2 (scale-invariant offline Anchor-CSLS hubness cancellation).
+\item \textbf{Supplementary Tables~1--10}: Dark-proteome curated matches (Table~1); 66.7M/241.1M index build, 1--64 thread scaling, cold/warm cache, and \texttt{--low-mem} parity (Table~2); 66.7M Pareto frontier and 241.1M cgroup~v2 memory-wall probes (Table~3); 66.7M stratified recall and cross-20,000$\times$ Anchor-CSLS hubness ablation (Table~4); Stage~5 \Foldseek{} low-memory modes, true end-to-end 8G/16G cgroup~v2 verification, near-lossless 2-bit quantization and 80/20 Superfamily isolation, pure-AVX2 portability, MSB survivor telemetry, and dark-proteome overlap audit (Tables~5--7); and SCOPe40/synthetic 1M ANN baselines, unified SCOPe40 E2E and small-scale multi-domain PDB evaluation, and BeIR/MoleculeNet cross-domain transfer + 5 241.1M-only dark accessions (Tables~8--10).
+\item \textbf{Supplementary Table~11}: Real 590,183-protein Swiss-Prot 512-d ANN head-to-head comparison (10,000 paired bootstrap resamples vs.\ FAISS and \Foldseek{}) and proteome-scale multi-domain boundary diagnosis (\texttt{mw\_W128/W160} extreme-value degradation vs.\ TED~v5 1,118,226-domain catalog and exact 54.64\% FP32+CSLS bag-of-domains ceiling).
+\item \textbf{Supplementary Table~12}: Large-scale 572,619-protein Swiss-Prot \texttt{ESM-2 650M} (1,280-d) retrieval benchmark against exact \Foldseek{} \texttt{-s 9.5} truth, comparing matched \texttt{ByteFold+CSLS} against \texttt{FP32+CSLS} with explicit payload reporting, 50K SVD tagging, 3,884 sanitized upstream rows disclosure, and unrotated \texttt{BinaryFlat} outlier-clipping analysis.
+\item \textbf{Supplementary Table~13}: 5,000,000-abstract real PubMed \texttt{BAAI/bge-m3} (1,024-d, 19.073~GiB FP32) memory-wall benchmark with complete \texttt{MRR@10}, training times, binary GiB index payloads, and standalone C99 OS Peak RSS (1.343--1.417~GiB).
 \end{itemize}
+
+\section*{Supplementary Note 1: Mathematical Proofs of Propositions 1 and 2}
+
+\subsection*{Proof of Proposition 1 ($4\times 2$ Quantization Variance and MSB Cascade Concentration)}
+Let $u, v \in \mathbb{S}^{D-1}$ satisfy $\langle u, v \rangle = \rho \in [-1,1]$, and let $Q_{\mathrm{rot}} \sim \mathrm{Haar}(O(D))$ be a random orthogonal matrix. Writing $x = Q_{\mathrm{rot}} u$ and $y = Q_{\mathrm{rot}} v$, orthogonal invariance implies that each coordinate pair $(x_d, y_d)$ has exact marginal mean $0$, variance $\mathbb{E}[x_d^2] = \mathbb{E}[y_d^2] = 1/D$, and covariance $\mathbb{E}[x_d y_d] = \rho/D$. By the Poincaré--Borel lemma on $\mathbb{S}^{D-1}$, for $D \ge 512$ the scaled coordinates $(Z_d, W_d) = (\sqrt{D}\,x_d, \sqrt{D}\,y_d)$ converge in total variation to i.i.d.\ bivariate standard Gaussians with correlation $\rho$, with pairwise inter-coordinate covariance bounded by $O(D^{-1})$.
+
+Let $q_b(z) = \Delta_b \cdot (\operatorname{clip}(\lfloor \frac{\operatorname{clip}(z,-c_b,c_b)+c_b}{2c_b} 2^b \rfloor, 0, 2^b-1) - \frac{2^b-1}{2})$ denote the centered uniform $b$-bit quantizer with bin width $\Delta_b = 2c_b / 2^b$, which is directly proportional to the centered odd integer $s_d = 2v_d - (2^b-1)$ evaluated in C99: $q_b(z) = (\Delta_b/2)\,s_d$. Decomposing $q_{b_q}(Z_d) = \alpha_{b_q} Z_d + \varepsilon_d$ and $q_{b_t}(W_d) = \alpha_{b_t} W_d + \eta_d$ via linear MMSE projection ($\alpha_b = \mathbb{E}[Z q_b(Z)]$, $\mathbb{E}[Z \varepsilon_d] = \mathbb{E}[W \eta_d] = 0$, $\sigma_{\varepsilon,b}^2 = \mathbb{E}[\varepsilon_d^2]$), in the small-$\rho$ ($\rho = 0$) regime where $(Z_d, W_d)$ are independent standard normals, the rescaled inner-product estimator $\hat{\rho}_{b_q \times b_t} = \frac{1}{D \alpha_{b_q} \alpha_{b_t}} \sum_{d=1}^D q_{b_q}(Z_d) q_{b_t}(W_d)$ has exact per-coordinate error variance
+\[
+\operatorname{Var}\!\left(\frac{q_{b_q}(Z)q_{b_t}(W)}{\alpha_{b_q}\alpha_{b_t}} - ZW\right)\Bigg|_{\rho=0}
+\;=\; \frac{\sigma_{\varepsilon,b_q}^2}{\alpha_{b_q}^2} + \frac{\sigma_{\varepsilon,b_t}^2}{\alpha_{b_t}^2} + \frac{\sigma_{\varepsilon,b_q}^2 \sigma_{\varepsilon,b_t}^2}{\alpha_{b_q}^2 \alpha_{b_t}^2}.
+\]
+Evaluating the exact one-dimensional Gaussian integrals numerically for standard normal $Z\sim\mathcal{N}(0,1)$:
+\begin{itemize}
+\item For 2-bit database quantization ($b_t=2$, $c_2=2.0$, $\Delta_2=1.0$): $\alpha_2 = \mathbb{E}[Z q_2(Z)] = \phi(0) + 2\phi(1) = 0.8829$, $\mathbb{E}[q_2(Z)^2] = 0.8846$, giving relative noise-to-signal ratio $r_2 = \sigma_{\varepsilon,2}^2 / \alpha_2^2 = \mathbb{E}[q_2^2]/\alpha_2^2 - 1 = 0.1349$ (within $1.4\%$ of the optimal 2-bit Gaussian Lloyd--Max quantizer, $r_2^* = 0.1331$).
+\item For 4-bit query quantization ($b_q=4$, $c_4=3.0$, $\Delta_4=0.375$): $\alpha_4 = 0.9953$, $\mathbb{E}[q_4(Z)^2] = 1.0031$, giving $r_4 = \sigma_{\varepsilon,4}^2/\alpha_4^2 = 0.0126$.
+\item For 1-bit sign hashing ($b=1$, $q_1(Z)=\operatorname{sgn}(Z)$): $\alpha_1 = \sqrt{2/\pi}$, $\mathbb{E}[q_1^2]=1$, giving $r_1 = \pi/2 - 1 = 0.5708$.
+\end{itemize}
+Substituting into the small-$\rho$ variance identity yields $\sigma_{4\times 2}^2 = r_4 + r_2 + r_4 r_2 = 0.1491$ ($\sigma_{4\times 2} = 0.3862$), $\sigma_{2\times 2}^2 = 2r_2 + r_2^2 = 0.2880$ ($\sigma_{2\times 2} = 0.5366$), and for $1\times 1$ sign hashing $\sigma_{1\times 1}^2 = \pi^2/4 - 1 = 1.4674$ ($\sigma_{1\times 1} = 1.2114$). Thus at $D=512$ ($\rho\approx 0$):
+\[
+\mathrm{RMSE}_{4\times 2}(512) \approx \sqrt{0.1491/512} = 0.0171 \quad<\quad \mathrm{RMSE}_{2\times 2}(512) \approx \sqrt{0.2880/512} = 0.0237 \quad<\quad \mathrm{RMSE}_{1\times 1}(512) \approx \sqrt{1.4674/512} = 0.0535,
+\]
+cutting quantization RMSE by $28\%$ relative to symmetric $2\times 2$ and by $68\%$ relative to $1\times 1$ sign hashing.
+Crucially, upgrading only the query from 2 bits to 4 bits adds \emph{zero} database storage bytes while eliminating the second $r_2$ noise term, cutting quantization variance nearly in half.
+
+For the Stage-1a MSB cascade, the MSB bit of any centered uniform quantizer equals $\mathbb{I}[x_d \ge 0] = \mathbb{I}[Z_d \ge 0]$. By Sheppard's theorem (Charikar, 2002), $\Pr(\mathrm{MSB}(x_d) \neq \mathrm{MSB}(y_d)) = \theta/\pi$ where $\theta = \arccos(\rho)$. Hence the normalized MSB Hamming distance $H_{\mathrm{MSB}}/D$ concentrates around $\arccos(\rho)/\pi$. Under the independent-coordinate Gaussian limit (with $O(D^{-1})$ spherical negative dependence tightening the tail), Hoeffding's inequality bounds the probability that a true neighbor with similarity $\rho_1 > \rho_0$ exceeds the Stage-1a cutoff $\tau = D\arccos(\rho_0)/\pi$:
+\[
+\Pr(H_{\mathrm{MSB}} > \tau) \;\le\; \exp\!\left(-2D\left[\frac{\arccos(\rho_0) - \arccos(\rho_1)}{\pi}\right]^2\right).
+\]
+At $D=512$ and $C=40{,}000$ ($0.017\%$ of 241.1M), this exponential decay explains why Stage-1a incurs $0.00$~pp cascade recall loss on 5M PubMed and $+0.01$~pp on 590K Swiss-Prot.
+
+\subsection*{Proof of Proposition 2 (Scale-Invariant Offline Anchor-CSLS Hubness Cancellation)}
+In high-dimensional angular retrieval, a target $t_j$ becomes a hub when its local neighborhood mean similarity $r_k(t_j) = \frac{1}{k}\sum_{y\in\mathcal{N}_k(t_j)} s(y, t_j)$ systematically exceeds the archive average. Standard Cross-domain Similarity Local Scaling (CSLS; Conneau et al., 2018) scores $(q, t_j)$ by $2s(q,t_j) - r_k(q) - r_k(t_j)$. For a fixed query $q$, $r_k(q)$ is identical across all $N$ targets and does not alter the ranking of $t_1,\dots,t_N$; hence ranking by $\tilde{s}(q,t_j) = s(q,t_j) - \frac{1}{2} r_k(t_j)$ is strictly order-equivalent to exact CSLS.
+
+Computing $r_k(t_j)$ against the full $N$-item archive requires $O(N^2)$ work (intractable at $N=2.41\times 10^8$). Instead, let $\mathcal{A}=\{a_1,\dots,a_M\}$ ($M=1{,}024$) be i.i.d.\ draws from a fixed anchor distribution $\mathcal{P}_{\mathcal{A}}$ whose angular support covers the target manifold $\mathcal{P}_{\mathcal{T}}$. For any target $t_j$, the top-$k_a$ order-statistic mean $\hat{r}_{\mathcal{A}}(t_j) = \frac{1}{k_a}\sum_{a\in\mathcal{N}_{k_a}(t_j;\mathcal{A})} s_{4\times 2}(a, t_j)$ is a consistent, strictly monotonic estimator of the upper $(1 - k_a/M)$-quantile of $\mathcal{P}_{\mathcal{A}}$ around $t_j$, which depends \emph{only} on the local angular density around $t_j$ and \emph{not} on the target archive cardinality $N$. Consequently:
+\begin{enumerate}
+\item Encoding complexity is strictly $O(NM)$ ($M=1{,}024$ constant), requiring zero inter-target communication and enabling streaming single-pass indexing via \texttt{pwrite()}.
+\item Query-time cost is a single integer subtraction $s_{\mathrm{CSLS}}(q, t_j) = s_{4\times 2}(q, t_j) - b_j$ (4~B/item, zero multiplications).
+\item Because $\hat{r}_{\mathcal{A}}(t_j)$ is independent of $N$, frozen SCOPe40 anchors ($M=1{,}024$) transfer hubness suppression zero-shot across 20,000-fold archive expansion (66.7M Gini $-44.7\%$; 241.1M Gini $-37.0\%$).
+\item Failure mode transparency: when $\mathcal{P}_{\mathcal{A}}$ is mismatched or when evaluation targets tight scaffold clusters (e.g., MoleculeNet/HIV \texttt{EF@1\%}) or raw FP32 cosine ground truth (5M PubMed), subtracting $b_j$ deliberately penalizes dense clusters, trading top-10/scaffold concentration for broad Stage-1 recall and lower hub Gini---matching every empirical trade-off observed in Supplementary Tables~10--13.
+\end{enumerate}
 
 \clearpage
 \input{tables/supplementary_table_dark_proteome.tex}
@@ -58,5 +97,14 @@ This Supplementary Information provides ten comprehensive benchmark, ablation, c
 
 \clearpage
 \input{tables/supplementary_table_8_path_b_ncs.tex}
+
+\clearpage
+\input{tables/supplementary_table_11_swissprot_ann_ted.tex}
+
+\clearpage
+\input{tables/supplementary_table_12_esm2_572k.tex}
+
+\clearpage
+\input{tables/supplementary_table_13_pubmed_5m.tex}
 
 \end{document}

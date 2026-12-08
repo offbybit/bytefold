@@ -15,7 +15,7 @@ from typing import Tuple
 
 import numpy as np
 
-REL_DIR = Path("/home/liujie/workspace/biobit/exp01_3di/release")
+REL_DIR = Path(__file__).resolve().parent.parent
 PDB_CACHE = REL_DIR / "results/cloud_bundle_v1.3/afdb_pdb_cache"
 ASSETS_DIR = REL_DIR / "paper/figures/fig4_3d_assets"
 

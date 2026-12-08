@@ -1,5 +1,5 @@
 {
-  "c99_binary": "/home/liujie/workspace/biobit/exp01_3di/release/bin/bytefold_cascade_search",
+  "c99_binary": "bin/bytefold_cascade_search",
   "nfcorpus": {
     "dataset": "BeIR/nfcorpus",
     "n_docs": 3633,

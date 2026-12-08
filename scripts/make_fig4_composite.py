@@ -55,7 +55,7 @@ OI_RED = "#CC1F1F"
 OI_GREY = "#9AA5B1"
 OI_DARK = "#1F2933"
 
-ROOT = Path("/home/liujie/workspace/biobit/exp01_3di/release")
+ROOT = Path(__file__).resolve().parent.parent
 DATA_GZ = ROOT / "results/cloud_bundle_v1.3/unpacked/dark_proteome_verified_alignments.tsv.gz"
 ASSETS = ROOT / "paper/figures/fig4_3d_assets"
 OUT_DIR = ROOT / "paper/figures"

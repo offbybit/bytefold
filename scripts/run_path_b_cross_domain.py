@@ -17,7 +17,7 @@ FAISS PQ128x8 (128B), FAISS SQ4 (256B), ByteFold C99 4x2 (128B), and
 ByteFold C99 4x2 + Anchor-CSLS (132B).
 
 Outputs JSON to:
-  /home/liujie/workspace/biobit/exp01_3di/release/results/path_b_ncs/cross_domain_results.json
+  ./results/path_b_ncs/cross_domain_results.json
 """
 
 import csv
@@ -42,7 +42,7 @@ from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 from transformers import AutoModel, AutoTokenizer
 
-sys.path.insert(0, "/home/liujie/workspace/biobit/exp01_3di/release/scripts")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from run_path_b_ann_baselines import (  # noqa: E402
     SRC_BIN,
     compute_anchor_csls_bias_4x2,
@@ -52,9 +52,9 @@ from run_path_b_ann_baselines import (  # noqa: E402
     write_cbin_v2,
 )
 
-CACHE_DIR = Path("/home/liujie/workspace/biobit/exp01_3di/release/results/path_b_ncs/datasets_cache")
+CACHE_DIR = Path(__file__).resolve().parent.parent / "results/path_b_ncs/datasets_cache"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
-OUT_JSON = Path("/home/liujie/workspace/biobit/exp01_3di/release/results/path_b_ncs/cross_domain_results.json")
+OUT_JSON = Path(__file__).resolve().parent.parent / "results/path_b_ncs/cross_domain_results.json"
 
 
 def download_cached(url: str, filename: str) -> Path:

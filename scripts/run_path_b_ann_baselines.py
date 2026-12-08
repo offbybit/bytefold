@@ -19,7 +19,7 @@ Parts:
        build time, search latency (q=1, q=100), index bytes/vec, and 241.1M RAM projection.
 
 Outputs JSON to:
-  /home/liujie/workspace/biobit/exp01_3di/release/results/path_b_ncs/ann_baselines_results.json
+  ./results/path_b_ncs/ann_baselines_results.json
 """
 
 import json
@@ -37,8 +37,8 @@ import faiss
 import hnswlib
 import numpy as np
 
-sys.path.insert(0, "/home/liujie/workspace/biobit/exp01_3di/release/scripts")
-sys.path.insert(0, "/home/liujie/workspace/biobit/exp01_3di/src")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import build_features as bf  # noqa: E402
 from run_local_scope40_ablations import (  # noqa: E402
     AA_FA,
@@ -53,7 +53,7 @@ from run_local_scope40_ablations import (  # noqa: E402
     parse_c_tsv_to_ranked,
 )
 
-OUT_DIR = Path("/home/liujie/workspace/biobit/exp01_3di/release/results/path_b_ncs")
+OUT_DIR = Path(__file__).resolve().parent.parent / "results/path_b_ncs"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 OUT_JSON = OUT_DIR / "ann_baselines_results.json"
 

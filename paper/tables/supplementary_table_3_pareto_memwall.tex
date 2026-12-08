@@ -6,7 +6,7 @@
 \scriptsize
 \setlength{\tabcolsep}{3.8pt}
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}llrrrrrrl@{}}
+\begin{tabular}{@{}llrrrrrr>{\raggedright\arraybackslash}p{6.4cm}@{}}
 \toprule
 \textbf{Dataset} & \textbf{Method / Configuration} & \textbf{Cache} & \textbf{$N_q$} & \textbf{Wall (s)} & \textbf{Peak RSS (GiB)} & \textbf{R@100} & \textbf{R@500} & \textbf{Status / Parity} \\
 \midrule
@@ -14,9 +14,9 @@ AFDB50 (66.7M) & Foldseek default (\texttt{-s 9.5}, search) & Warm & 100 & 1051.
 AFDB50 (66.7M) & Foldseek fast (\texttt{-s 7.5}) & Warm & 100 & 832.15 & 194.0 & 0.219 & 0.542 & OK (R@1000 = 0.818) \\
 AFDB50 (66.7M) & Foldseek 3Di-only (\texttt{--alignment-type 0}) & Warm & 100 & 313.37 & 231.5 & 0.255 & 0.606 & OK (R@1000 = 0.903) \\
 AFDB50 (66.7M) & AA-only sequence (\texttt{prefilter -s 7.5}) & Warm & 100 & 143.11 & 204.5 & 0.096 & 0.169 & OK (R@1000 = 0.196) \\
-AFDB50 (66.7M) & ByteFold Stage-1 ($C=40\text{k}$, Stage-1 run) & Warm & 100 & 4.72 & 18.0 & 0.044 & 0.097 & 222.7$\times$ S1; warm S1+S2 18.03 s (58.3$\times$ vs FS search; 139.5 GiB S2) \\
-AFDB50 (66.7M) & ByteFold Stage-1 ($C=40\text{k}$, cold Pareto) & Cold & 100 & 58.15 & 18.2 & 0.044 & 0.097 & Cold page-cache read ($189.8\text{ MiB/s}$) \\
-AFDB50 (66.7M) & ByteFold Stage-1 ($C=0$ exact linear) & Warm & 100 & 6.27 & 10.2 & 0.048 & 0.102 & Global TM$\ge 0.7$ R@500 = 0.513 \\
+AFDB50 (66.7M) & ByteFold Stage-1 ($C=40\text{k}$, Stage-1 run) & Warm & 100 & 4.72 & 18.0 & 0.044 & 0.097 & 222.7$\times$ S1; warm S1+S2 18.03 s (58.3$\times$ vs FS search; 139.5 GiB S2); Loc Hit@500 78.3\%, Glob0.5 Hit@500 91.9\% \\
+AFDB50 (66.7M) & ByteFold Stage-1 ($C=40\text{k}$, cold Pareto) & Cold & 100 & 58.15 & 18.2 & 0.044 & 0.097 & Cold page-cache read ($189.8\text{ MiB/s}$); Prec@100 25.9\% \\
+AFDB50 (66.7M) & ByteFold Stage-1 ($C=0$ exact linear) & Warm & 100 & 6.27 & 10.2 & 0.048 & 0.102 & Loc Hit@500 79.5\%, Prec@100 26.1\%; Glob0.5 Hit@500 93.5\%, Glob0.7 R@500 0.513 \\
 \midrule
 AFDB (241.1M) & Foldseek default (no split cap) & Cold/Warm & 10 & $>1{,}800$ & 149.9$^*$ & --- & --- & \textbf{TIMEOUT} (exit 124 @ 1,800 s) \\
 AFDB (241.1M) & Foldseek \texttt{--split-memory-limit 128G} & Cold/Warm & 10 & $>1{,}800$ & Cap 128.0$^\dagger$ & --- & --- & \textbf{TIMEOUT} (exit 124 @ 1,800 s) \\

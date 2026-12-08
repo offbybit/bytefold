@@ -7,13 +7,15 @@ SRC_DIR := src
 TST_DIR := tests
 SCR_DIR := scripts
 
+ARCH_FLAGS  ?= -march=native -mpopcnt
+
 CFLAGS_BASE := -std=c99 -D_FILE_OFFSET_BITS=64 \
                -Wall -Wextra -Wconversion -Wsign-conversion -Werror \
                -I$(SRC_DIR)
 
-CFLAGS_HOT  := -O3 -march=native -mpopcnt $(CFLAGS_BASE)
-CFLAGS_ENC  := -O3 -march=native -mpopcnt $(CFLAGS_BASE)
-CFLAGS_ASAN := -O2 -march=native -mpopcnt $(CFLAGS_BASE) \
+CFLAGS_HOT  := -O3 $(ARCH_FLAGS) $(CFLAGS_BASE)
+CFLAGS_ENC  := -O3 $(ARCH_FLAGS) $(CFLAGS_BASE)
+CFLAGS_ASAN := -O2 $(ARCH_FLAGS) $(CFLAGS_BASE) \
                -fsanitize=address,undefined -fno-sanitize-recover=all \
                -fno-omit-frame-pointer
 
@@ -98,20 +100,24 @@ test_scale: all $(ASAN_SCALE_BINS)
 
 audit: $(BIN_DIR)/bytefold_search $(BIN_DIR)/bytefold_mw_search $(BIN_DIR)/bytefold_cascade_search
 	@echo "=== ISA Zero-Multiplication Disassembly Audit (objdump -d) ==="
-	$(SCR_DIR)/audit_isa.sh --self-test
-	$(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_search biobit_score_1x1
-	$(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_search biobit_score_2x2
-	$(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_search biobit_score_4x2
-	$(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_search biobit_score_general
-	$(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_search biobit_search_one_query
-	$(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_search biobit_search_all_vs_all
-	$(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_mw_search biobit_mw_pair_score
-	$(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_mw_search biobit_mw_search_one_query
-	$(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_cascade_search biobit_cascade_search_one_query
+	bash $(SCR_DIR)/audit_isa.sh --self-test
+	bash $(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_search biobit_score_1x1
+	bash $(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_search biobit_score_2x2
+	bash $(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_search biobit_score_4x2
+	bash $(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_search biobit_score_general
+	bash $(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_search biobit_search_one_query
+	bash $(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_search biobit_search_all_vs_all
+	bash $(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_mw_search biobit_mw_pair_score
+	bash $(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_mw_search biobit_mw_search_one_query
+	bash $(SCR_DIR)/audit_isa.sh $(BIN_DIR)/bytefold_cascade_search biobit_cascade_search_one_query
 	@echo "[ALL ISA AUDITS PASSED: 0 MULTIPLY INSTRUCTIONS]"
 
 figures:
-	$(PYTHON) $(SCR_DIR)/make_figures.py --results-dir results --out-dir figures
+	$(PYTHON) $(SCR_DIR)/make_fig1_architecture.py
+	$(PYTHON) $(SCR_DIR)/make_fig3_crossmodal_ann.py
+	$(PYTHON) $(SCR_DIR)/make_fig4_boundaries_hubness.py
+	$(PYTHON) $(SCR_DIR)/make_supp_tables_v14_multimodal.py
+	$(PYTHON) $(SCR_DIR)/export_source_data.py
 
 clean:
 	rm -rf $(BIN_DIR)
