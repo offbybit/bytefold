@@ -22,7 +22,7 @@
   - Unified cross-scale SCOPe40 $q=100$ cloud timings repeated $n=3$ (mean $\pm$ s.d.); local laptop latency sweeps repeated $n=5$ (median); 590K Swiss-Prot ANN deltas evaluated via 10,000 paired query-level bootstrap resamples (95% CIs & two-sided $P$-values); 900,000 ASan+UBSan differential test cases + compiled-binary exact scalar oracle (`C=0` and tied `C=40`, default and `--low-mem`).
 
 ## 3. Software and Code
-- **Repository & License:** MIT License at `https://github.com/offbybit/bytefold` and Zenodo (`https://doi.org/10.5281/zenodo.24885497`).
+- **Repository & License:** MIT License at `https://github.com/offbybit/bytefold` and Zenodo (`https://doi.org/10.5281/zenodo.24964346`).
 - **One-Command Reproducibility:** `make all && make test && make audit` (and standalone `Dockerfile`) compiles all C99 engines with `gcc 13.3.0 -std=c99 -O3 -Wall -Wextra -Wconversion -Wsign-conversion -Werror`, executes 900,000 ASan+UBSan + compiled-binary oracle tests, and runs self-tested `objdump -d` ISA verification confirming `MUL=0, FP=0, DIV=0, CALL_ALLOWLIST=OK` across all 9 online search symbols and compiler clones in `< 20 s`.
 - **Third-Party Versions:** Foldseek commit `13c1b673fe77be2c7a7c26c317318ba1eb762962`, GCC `13.3.0`, Python `3.12`, FAISS `1.9.0`, `hnswlib`, NumPy, SciPy, scikit-learn, PyTorch `2.5.1`, Transformers `4.57.6`, Matplotlib, open-source PyMOL `2.5`.
 

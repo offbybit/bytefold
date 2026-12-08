@@ -6,7 +6,7 @@ version: 1.4.0
 date-released: 2026-12-08
 license: MIT
 repository-code: "https://github.com/offbybit/bytefold"
-doi: "10.5281/zenodo.24885497"
+doi: "10.5281/zenodo.24964346"
 authors:
   - family-names: Liu
     given-names: Jie
